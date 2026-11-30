@@ -2,7 +2,7 @@
 import { Code } from 'astro:components';
 import PostFloatingNavigation from './PostFloatingNavigation.astro';
 import DocumentationLayout from '../layouts/DocumentationLayout.astro';
-import { categoryNames, categorySlugs, type CategoryName } from '../lib/categories';
+import { categoryNames, categoryPath, type CategoryName } from '../lib/categories';
 import { withBase } from '../lib/urls';
 
 interface Heading {
@@ -55,7 +55,7 @@ const articleMetadata =
 			}
 		: undefined;
 const hasTableOfContents = !isPost || headings.some((heading) => heading.depth > 1);
-const tagCategoryPath = category ? withBase(`/category/${categorySlugs[category]}`) : '';
+const tagCategoryPath = category ? withBase(categoryPath(category)) : '';
 
 const requestExample = `type User = {
   id: string;
@@ -151,12 +151,13 @@ const retryExample = `async function withRetry<T>(
 						<nav class="topic-links" aria-label="카테고리">
 							<p class="nav-caption">카테고리</p>
 						{categoryNames.map((name) => (
-							<span
+							<a
+								href={withBase(categoryPath(name))}
 								class:list={{ selected: category === name }}
-								aria-current={category === name ? 'true' : undefined}
+								aria-current={category === name ? 'location' : undefined}
 							>
 								{name}
-							</span>
+							</a>
 						))}
 						</nav>
 					) : (
@@ -182,7 +183,7 @@ const retryExample = `async function withRetry<T>(
 				<a
 					href={
 						isPost && category
-							? withBase(`/category/${categorySlugs[category]}`)
+							? withBase(categoryPath(category))
 							: '#overview'
 					}
 				>

@@ -4,6 +4,8 @@ description: "Prompt와 Instruction, System Prompt, Structured Output, JSON, API
 date: 2026-11-30
 publishedAt: "2026-11-30T09:22:00+09:00"
 category: "learn-ai"
+series: ai-basics
+seriesOrder: 4
 tags:
   - "AI"
   - "LLM"

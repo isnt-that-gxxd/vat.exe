@@ -4,6 +4,8 @@ description: "Context Window의 한계와 긴 대화에서 정보를 놓치는 �
 date: 2026-11-27
 publishedAt: "2026-11-27T17:20:28+09:00"
 category: "learn-ai"
+series: ai-basics
+seriesOrder: 3
 tags:
   - "AI"
   - "LLM"

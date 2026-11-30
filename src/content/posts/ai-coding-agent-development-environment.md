@@ -4,6 +4,8 @@ description: "바이브 코딩에 필요한 VS Code, Git, GitHub, Codex 등의 �
 date: 2026-11-30
 publishedAt: "2026-11-30T09:28:00+09:00"
 category: "learn-ai"
+series: ai-basics
+seriesOrder: 6
 tags:
   - "AI"
   - "바이브 코딩"

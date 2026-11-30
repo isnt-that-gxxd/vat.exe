@@ -1,15 +1,13 @@
-export const categoryNames = [
-	'Learn AI',
-	'Vibe Coding',
-	'Projects',
-	'Product Design',
-] as const;
+export const categoryNames = ['Learn AI', 'Coding', 'Design'] as const;
 
 export type CategoryName = (typeof categoryNames)[number];
 
-export const categorySlugs: Record<CategoryName, string> = {
+export const categorySlugs = {
 	'Learn AI': 'learn-ai',
-	'Vibe Coding': 'vibe-coding',
-	Projects: 'projects',
-	'Product Design': 'product-design',
-};
+	Coding: 'coding',
+	Design: 'design',
+} as const satisfies Record<CategoryName, string>;
+
+export function categoryPath(category: CategoryName) {
+	return `/knowledge/${categorySlugs[category]}/` as const;
+}

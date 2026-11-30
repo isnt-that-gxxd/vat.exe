@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
+import { getPublishedProjects, projectPath } from '../../lib/projects';
+import { withBase } from '../../lib/urls';
+import '../../styles/collection-page.css';
+
+const projects = await getPublishedProjects();
+---
+<DocumentationLayout title="Projects | 통 속의 뇌" description="직접 제작하고 공개한 프로젝트">
+	<main id="main-content" class="collection-page">
+		<h1>Projects</h1>
+		{projects.length === 0 && <p>공개된 프로젝트가 없습니다.</p>}
+		{projects.map(({ id, data }) => (
+			<article class="collection-item">
+				{data.coverImage && <Image src={data.coverImage} alt={data.title} />}
+				<h2><a href={withBase(projectPath(id))}>{data.title}</a></h2>
+				<p>{data.description}</p>
+				<p>{data.techStack.join(' · ')}</p>
+				<a href={data.links.site}>서비스 방문</a>
+			</article>
+		))}
+	</main>
+</DocumentationLayout>

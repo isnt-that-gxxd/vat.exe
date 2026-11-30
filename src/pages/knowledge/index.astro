@@ -1,0 +1,22 @@
+---
+import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
+import { categoryNames, categoryPath } from '../../lib/categories';
+import { getPublishedPosts } from '../../lib/posts';
+import { withBase } from '../../lib/urls';
+import '../../styles/collection-page.css';
+
+const posts = await getPublishedPosts();
+---
+<DocumentationLayout title="Knowledge | 통 속의 뇌" description="AI, 코딩, 디자인에 관한 학습과 개발 기록">
+	<main id="main-content" class="collection-page">
+		<h1>Knowledge</h1>
+		<nav aria-label="Knowledge 카테고리">
+			{categoryNames.map((category) => (
+				<section class="collection-item">
+					<h2><a href={withBase(categoryPath(category))}>{category}</a></h2>
+					<p>{posts.filter((post) => post.data.category === category).length}개 게시글</p>
+				</section>
+			))}
+		</nav>
+	</main>
+</DocumentationLayout>

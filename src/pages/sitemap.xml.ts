@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
-import { categoryNames, categorySlugs } from '../lib/categories';
+import { categoryNames, categoryPath } from '../lib/categories';
 import { getPublishedPosts } from '../lib/posts';
+import { getPublishedProjects, projectPath } from '../lib/projects';
 import { withBase } from '../lib/urls';
 
 const site = import.meta.env.SITE;
@@ -22,7 +23,10 @@ export const GET: APIRoute = async () => {
 	const publicPaths = [
 		'/',
 		'/posts/',
-		...categoryNames.map((category) => `/category/${categorySlugs[category]}/`),
+		'/knowledge/',
+		...categoryNames.map(categoryPath),
+		'/projects/',
+		...(await getPublishedProjects()).map(({ id }) => projectPath(id)),
 	];
 	const staticUrls = publicPaths.map((path) => new URL(withBase(path), site).href);
 	const posts = await getPublishedPosts();

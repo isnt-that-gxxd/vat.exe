@@ -4,6 +4,8 @@ description: "AI와 생성형 AI의 차이부터 LLM, 모델·학습·추론, �
 date: 2026-11-27
 publishedAt: "2026-11-27T15:20:00+09:00"
 category: "learn-ai"
+series: ai-basics
+seriesOrder: 0
 tags:
   - "AI"
   - "생성형 AI"

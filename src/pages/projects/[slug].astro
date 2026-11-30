@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
+import { formatPostDate, getPublishedPosts, getSeriesPosts } from '../../lib/posts';
+import { getPublishedProjects } from '../../lib/projects';
+import { seriesDetails } from '../../lib/series';
+import { withBase } from '../../lib/urls';
+import '../../styles/collection-page.css';
+
+export async function getStaticPaths() {
+	const projects = await getPublishedProjects();
+	const posts = await getPublishedPosts();
+	return projects.map((project) => ({
+		params: { slug: project.id },
+		props: {
+			project,
+			relatedPosts: project.data.relatedSeries ? getSeriesPosts(posts, project.data.relatedSeries) : [],
+		},
+	}));
+}
+
+const { project, relatedPosts } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+---
+<DocumentationLayout title={`${data.title} | Projects | 통 속의 뇌`} description={data.description}>
+	<main id="main-content" class="collection-page">
+		<p><a href={withBase('/projects/')}>Projects</a></p>
+		<article>
+			<h1>{data.title}</h1>
+			<p>{data.description}</p>
+			{data.launchedAt && <p>공개일 <time datetime={data.launchedAt.toISOString().slice(0, 10)}>{formatPostDate(data.launchedAt)}</time></p>}
+			{data.coverImage && <Image src={data.coverImage} alt={data.title} />}
+			<Content />
+			<h2>사용 기술</h2>
+			<p>{data.techStack.join(' · ')}</p>
+			<h2>프로젝트 링크</h2>
+			<ul>
+				<li><a href={data.links.site}>배포 사이트</a></li>
+				{data.links.repository && <li><a href={data.links.repository}>GitHub 저장소</a></li>}
+			</ul>
+			{data.relatedSeries && relatedPosts.length > 0 && (
+				<section>
+					<h2>{seriesDetails[data.relatedSeries].title}</h2>
+					<ul>
+						{relatedPosts.map(({ id, data }) => (
+							<li><a href={withBase(`/posts/${id}/`)}>{data.title}</a></li>
+						))}
+					</ul>
+				</section>
+			)}
+		</article>
+	</main>
+</DocumentationLayout>

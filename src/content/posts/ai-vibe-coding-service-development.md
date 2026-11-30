@@ -4,6 +4,8 @@ description: "바이브 코딩의 개념과 AI 지원 개발의 차이, 장점�
 date: 2026-11-30
 publishedAt: "2026-11-30T09:26:54+09:00"
 category: "learn-ai"
+series: ai-basics
+seriesOrder: 5
 tags:
   - "AI"
   - "바이브 코딩"

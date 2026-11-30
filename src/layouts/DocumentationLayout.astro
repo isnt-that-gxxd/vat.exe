@@ -1,6 +1,6 @@
 ---
 import Footer from '../components/Footer.astro';
-import { categoryNames, categorySlugs, type CategoryName } from '../lib/categories';
+import type { CategoryName } from '../lib/categories';
 import { withBase } from '../lib/urls';
 
 interface Props {
@@ -43,7 +43,11 @@ const pathname =
 	(Astro.url.pathname === basePath || Astro.url.pathname.startsWith(`${basePath}/`))
 		? Astro.url.pathname.slice(basePath.length) || '/'
 		: Astro.url.pathname;
-const isHome = pathname === '/';
+const navItems = [
+	{ label: 'Home', href: '/', active: pathname === '/' },
+	{ label: 'Knowledge', href: '/knowledge/', active: Boolean(activeCategory) || /^\/(knowledge|posts)(\/|$)/.test(pathname) },
+	{ label: 'Projects', href: '/projects/', active: /^\/projects(\/|$)/.test(pathname) },
+] as const;
 const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 ---
 
@@ -90,26 +94,11 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 					<span>통 속의 뇌</span>
 				</a>
 				<nav class="top-nav" aria-label="주요 메뉴">
-					<a
-						class:current={isHome}
-						href={withBase('/')}
-						aria-current={isHome ? 'page' : undefined}
-					>Home</a>
-					{
-						categoryNames.map((category) => {
-							const isCurrent = activeCategory === category;
-							return (
-								<a
-									class:current={isCurrent}
-									href={withBase(`/category/${categorySlugs[category]}`)}
-									aria-current={isCurrent ? 'page' : undefined}
-								>
-									{category}
-								</a>
-							);
-						})
-					}
-				</nav>
+					{navItems.map(({ label, href, active }) => (
+						<a class:current={active} href={withBase(href)} aria-current={active ? (pathname === href ? 'page' : 'location') : undefined}>
+							{label}
+						</a>
+					))}				</nav>
 				<button
 					class="menu-toggle"
 					type="button"
@@ -144,26 +133,11 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 					</button>
 				</div>
 				<nav class="drawer-nav" aria-label="모바일 주요 메뉴">
-					<a
-						class:current={isHome}
-						href={withBase('/')}
-						aria-current={isHome ? 'page' : undefined}
-					>Home</a>
-					{
-						categoryNames.map((category) => {
-							const isCurrent = activeCategory === category;
-							return (
-								<a
-									class:current={isCurrent}
-									href={withBase(`/category/${categorySlugs[category]}`)}
-									aria-current={isCurrent ? 'page' : undefined}
-								>
-									{category}
-								</a>
-							);
-						})
-					}
-				</nav>
+					{navItems.map(({ label, href, active }) => (
+						<a class:current={active} href={withBase(href)} aria-current={active ? (pathname === href ? 'page' : 'location') : undefined}>
+							{label}
+						</a>
+					))}				</nav>
 			</aside>
 		</div>
 		<div class="site-content">

@@ -4,6 +4,8 @@ description: "LLM의 Context와 Context Window, Memory, RAG의 차이를 알아�
 date: 2026-11-27
 publishedAt: "2026-11-27T17:20:00+09:00"
 category: "learn-ai"
+series: ai-basics
+seriesOrder: 2
 tags:
   - "AI"
   - "LLM"

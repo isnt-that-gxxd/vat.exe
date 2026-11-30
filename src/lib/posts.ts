@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import type { SeriesId } from './series';
 
-export type PostEntry = CollectionEntry<'posts'>;
+export type PostEntry = CollectionEntry<'knowledge'>;
 
 export interface PostWithNeighbors {
 	post: PostEntry;
@@ -8,11 +9,25 @@ export interface PostWithNeighbors {
 	next: PostEntry | undefined;
 }
 
-const featuredPostIds = ['ai-basics', 'resilient-async-work'] as const;
-
 export async function getPublishedPosts(): Promise<PostEntry[]> {
-	return getCollection('posts', ({ data }) => !data.draft);
+	const entries = await getCollection('knowledge');
+	const positions = new Set<string>();
+	for (const { id, data } of entries) {
+		if (!data.series) continue;
+		const position = `${data.series}:${data.seriesOrder}`;
+		if (positions.has(position)) throw new Error(`Duplicate series position ${position} in ${id}`);
+		positions.add(position);
+	}
+	return entries.filter(({ data }) => !data.draft);
 }
+
+export function getSeriesPosts(posts: readonly PostEntry[], series: SeriesId): PostEntry[] {
+	return posts
+		.filter((post) => post.data.series === series)
+		.sort((a, b) => (a.data.seriesOrder ?? 0) - (b.data.seriesOrder ?? 0));
+}
+
+const featuredPostIds = ['ai-basics', 'resilient-async-work'] as const;
 
 export function getFeaturedPosts(posts: readonly PostEntry[]): PostEntry[] {
 	const publishedPostsById = new Map(

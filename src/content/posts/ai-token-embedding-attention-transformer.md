@@ -4,6 +4,8 @@ description: "LLM이 텍스트를 처리하는 원리를 Token, Embedding, Atten
 date: 2026-11-27
 publishedAt: "2026-11-27T16:40:00+09:00"
 category: "learn-ai"
+series: ai-basics
+seriesOrder: 1
 tags:
   - "AI"
   - "LLM"
