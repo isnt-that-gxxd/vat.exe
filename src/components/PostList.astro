@@ -1,24 +1,24 @@
 ---
 import { formatPostDate, type PostEntry } from '../lib/posts';
-import { normalizeTagKey } from '../lib/tags';
 import { withBase } from '../lib/urls';
 
 interface Props {
 	posts: readonly PostEntry[];
 	emptyMessage?: string;
+	clampTitles?: boolean;
 }
 
-const { posts, emptyMessage = '아직 게시된 글이 없습니다.' } = Astro.props;
+const { posts, clampTitles, emptyMessage = '아직 게시된 글이 없습니다.' } = Astro.props;
 ---
 
-<section class="post-list" aria-label="게시글 목록">
+<section class:list={['post-list', { 'clamp-titles': clampTitles }]} aria-label="게시글 목록">
 	{
 		posts.length > 0 ? (
 			<>
 				{posts.map((post) => {
 					const date = post.data.date.toISOString().slice(0, 10);
 					return (
-						<article data-post-tags={JSON.stringify(post.data.tags.map(normalizeTagKey))}>
+						<article>
 							<a class="post-card" href={withBase(`/posts/${post.id}`)}>
 								<div class="post-meta">
 									<span>{post.data.category}</span>
@@ -31,9 +31,6 @@ const { posts, emptyMessage = '아직 게시된 글이 없습니다.' } = Astro.
 						</article>
 					);
 				})}
-				<p class="empty-state" data-filter-empty hidden>
-					선택한 태그가 포함된 게시글이 없습니다.
-				</p>
 			</>
 		) : (
 			<p class="empty-state">{emptyMessage}</p>
@@ -89,6 +86,13 @@ const { posts, emptyMessage = '아직 게시된 글이 없습니다.' } = Astro.
 		letter-spacing: -0.035em;
 		line-height: 1.45;
 		transition: color 140ms ease;
+	}
+
+	.clamp-titles h2 {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
 	}
 
 	.post-card p {

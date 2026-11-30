@@ -29,7 +29,15 @@ const { label } = Astro.props;
 
 <style>
 	.document-sidebar { min-width: 0; }
-	button { display: none; }
+	button {
+		display: none;
+		color: inherit;
+		transition: background-color 250ms ease, color 250ms ease;
+	}
+	button:hover, button:focus-visible {
+		background: var(--color-subtle-surface);
+		color: var(--color-accent-hover);
+	}
 	.document-navigation {
 		position: sticky;
 		top: calc(var(--site-header-height, 64px) + 1rem);
@@ -51,8 +59,10 @@ const { label } = Astro.props;
 		line-height: 1.45;
 		text-decoration: none;
 		overflow-wrap: anywhere;
+		transition: background-color 250ms ease, color 250ms ease;
 	}
 	.document-navigation :global(.document-link:hover),
+	.document-navigation :global(.document-link:focus-visible),
 	.document-navigation :global(.document-link[aria-current]) {
 		background: var(--color-subtle-surface);
 		color: var(--color-accent-hover);
@@ -71,7 +81,6 @@ const { label } = Astro.props;
 			border: 1px solid var(--color-border);
 			border-radius: 0.4rem;
 			background: var(--color-surface);
-			color: inherit;
 			font: inherit;
 			cursor: pointer;
 		}
@@ -81,5 +90,8 @@ const { label } = Astro.props;
 			padding-top: 0.65rem;
 		}
 		button[aria-expanded='false'] + .document-navigation { display: none; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		button, .document-navigation :global(.document-link) { transition: none; }
 	}
 </style>

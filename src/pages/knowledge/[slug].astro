@@ -26,7 +26,7 @@ const { category, entry } = Astro.props;
 ) : (
 	<DocumentationLayout title={`${category} 게시글 | 통 속의 뇌`} description={`${category} 카테고리의 게시글`} activeCategory={category}>
 		<DocumentFrame>
-			<KnowledgeSidebar slot="sidebar" category={category} />
+			<KnowledgeSidebar slot="sidebar" />
 			<main id="main-content" class="article-column collection-page">
 				<h1>{category}</h1>
 				<p>이 카테고리에 공개된 게시글이 없습니다.</p>

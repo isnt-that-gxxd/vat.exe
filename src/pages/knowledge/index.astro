@@ -3,7 +3,7 @@ import DocumentFrame from '../../components/DocumentFrame.astro';
 import KnowledgeSidebar from '../../components/KnowledgeSidebar.astro';
 import PostList from '../../components/PostList.astro';
 import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
-import { categoryNames, categoryPath } from '../../lib/categories';
+import { categoryCaptions, categoryNames, categoryPath } from '../../lib/categories';
 import { getPublishedPosts, sortPostsByDate } from '../../lib/posts';
 import { withBase } from '../../lib/urls';
 import '../../styles/collection-page.css';
@@ -21,12 +21,12 @@ const posts = sortPostsByDate(await getPublishedPosts());
 				{categoryNames.map((category) => (
 					<a href={withBase(categoryPath(category))}>
 						<strong>{category}</strong>
-						<span>{posts.filter((post) => post.data.category === category).length}개 게시글</span>
+						<span>{categoryCaptions[category]}</span>
 					</a>
 				))}
 			</div>
 			<h2>최근 게시글</h2>
-			<PostList posts={posts.slice(0, 3)} />
+			<PostList posts={posts.slice(0, 3)} clampTitles />
 		</main>
 	</DocumentFrame>
 </DocumentationLayout>

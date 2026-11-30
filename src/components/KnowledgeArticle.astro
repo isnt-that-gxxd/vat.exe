@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import DocumentationArticle from './DocumentationArticle.astro';
+import { seriesDetails } from '../lib/series';
 import { formatPostDate, type PostWithNeighbors } from '../lib/posts';
 
 interface Props extends PostWithNeighbors {
@@ -15,6 +16,7 @@ const dateLabel = formatPostDate(post.data.date);
 
 <DocumentationArticle
 	postId={post.id}
+	seriesTitle={post.data.series ? seriesDetails[post.data.series].title : undefined}
 	categoryLanding={categoryLanding}
 	title={post.data.title}
 	description={post.data.description}

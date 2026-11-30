@@ -38,6 +38,13 @@ const { floatingNavigation } = Astro.props;
 	.reading-layout > .topic-sidebar { grid-area: topics; }
 	.reading-layout > .toc-sidebar { grid-area: toc; }
 
+	@media (min-width: 1024px) {
+		html.with-knowledge-nav .reading-layout {
+			width: 100%;
+			padding-inline: 1.25rem;
+		}
+	}
+
 	@media (max-width: 1023px) {
 		.reading-layout,
 		.reading-layout.has-toc {

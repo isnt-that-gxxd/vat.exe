@@ -5,7 +5,7 @@ interface Props {
 const headings = Astro.props.headings.filter(({ depth }) => depth === 2);
 ---
 {headings.length > 0 && (
-	<aside class="toc-sidebar document-toc" aria-label="이 페이지 목차" data-filter-toc>
+	<aside class="toc-sidebar document-toc" aria-label="이 페이지 목차">
 		<nav aria-label="목차">
 			<p>이 페이지에서</p>
 			{headings.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}

@@ -30,6 +30,7 @@ interface Props {
 	noindex?: boolean;
 	headings?: Heading[];
 	postId?: string;
+	seriesTitle?: string;
 	categoryLanding?: boolean;
 	previous?: PostLink;
 	next?: PostLink;
@@ -46,6 +47,7 @@ const {
 	noindex: noindexProp,
 	headings = [],
 	postId,
+	seriesTitle,
 	categoryLanding = false,
 	previous,
 	next,
@@ -62,7 +64,6 @@ const articleMetadata =
 			}
 		: undefined;
 const hasTableOfContents = !isPost || headings.some(({ depth }) => depth === 2);
-const tagCategoryPath = category ? withBase(categoryPath(category)) : '';
 
 const requestExample = `type User = {
   id: string;
@@ -151,7 +152,7 @@ const retryExample = `async function withRetry<T>(
 	floatingNavigation={isPost}
 >
 	<DocumentFrame floatingNavigation={isPost}>
-		{isPost && <KnowledgeSidebar slot="sidebar" category={category} postId={postId} />}
+		{isPost && <KnowledgeSidebar slot="sidebar" postId={postId} />}
 		{!isPost && (
 			<aside slot="sidebar" class="topic-sidebar" aria-label="문서 주제 탐색">
 				<details class="topic-menu">
@@ -171,8 +172,6 @@ const retryExample = `async function withRetry<T>(
 		)}
 
 		<main id="main-content" class="article-column">
-			{isPost && <p data-filter-empty hidden>선택한 태그가 포함된 게시글이 없습니다.</p>}
-			<div data-filter-document>
 			<nav class="breadcrumbs" aria-label="현재 위치">
 				<a href={withBase('/')}>통 속의 뇌</a>
 				<span aria-hidden="true">/</span>
@@ -194,7 +193,7 @@ const retryExample = `async function withRetry<T>(
 					isPost ? (
 						<header class="article-header post-header">
 							<p class="eyebrow" id="article-category">
-								{category} <span aria-hidden="true">·</span> 기술 가이드
+								{category}{seriesTitle && <> <span aria-hidden="true">·</span> {seriesTitle}</>}
 							</p>
 							{!hasMarkdownH1 && <h1>{title}</h1>}
 							<div class="article-meta">
@@ -204,12 +203,7 @@ const retryExample = `async function withRetry<T>(
 								<ul class="post-tags" aria-label="태그">
 									{tags.map((tag) => (
 										<li>
-											<a
-												href={`${tagCategoryPath}?tag=${encodeURIComponent(tag)}`}
-												aria-label={`#${tag} 태그로 필터`}
-											>
-												#{tag}
-											</a>
+											{tag}
 										</li>
 									))}
 								</ul>
@@ -417,7 +411,6 @@ const retryExample = `async function withRetry<T>(
 					)}
 				</div>
 			</article>
-			</div>
 		</main>
 
 		{isPost && hasTableOfContents && <DocumentToc slot="toc" headings={headings} />}
@@ -528,7 +521,7 @@ const retryExample = `async function withRetry<T>(
 			});
 		});
 	</script>
-	{isPost && <div data-filter-document><PostFloatingNavigation previous={previous} next={next} /></div>}
+	{isPost && <PostFloatingNavigation previous={previous} next={next} />}
 </DocumentationLayout>
 
 <style is:global>
@@ -706,29 +699,14 @@ const retryExample = `async function withRetry<T>(
 		list-style: none;
 	}
 
-	.post-tags a,
-	.post-tags a:visited {
-		display: inline-flex;
-		min-height: 28px;
-		align-items: center;
-		padding: 0.25rem 0.6rem;
-		border: 1px solid var(--color-border);
-		border-radius: 999px;
-		background: var(--color-surface);
+	.post-tags li {
 		color: var(--color-secondary-text);
 		font-size: 0.76rem;
-		line-height: 1.2;
-		text-decoration: none;
+		line-height: 1.5;
 	}
 
-	.post-tags a:hover {
-		border-color: var(--color-accent);
-		color: var(--color-accent-hover);
-	}
-
-	.post-tags a:focus-visible {
-		outline: 2px solid var(--color-accent);
-		outline-offset: 2px;
+	.post-tags li:not(:last-child)::after {
+		content: ' ·';
 	}
 
 	.author-avatar {
