@@ -40,8 +40,24 @@ const { floatingNavigation } = Astro.props;
 
 	@media (min-width: 1024px) {
 		html.with-knowledge-nav .reading-layout {
+			--knowledge-sidebar-width: clamp(170px, 16vw, 230px);
 			width: 100%;
+			grid-template-columns:
+				minmax(var(--knowledge-sidebar-width), 1fr)
+				minmax(0, 820px)
+				minmax(var(--knowledge-sidebar-width), 1fr);
+			grid-template-areas: 'topics article toc';
 			padding-inline: 1.25rem;
+		}
+
+		html.with-knowledge-nav .reading-layout > .topic-sidebar {
+			width: var(--knowledge-sidebar-width);
+			justify-self: start;
+		}
+
+		html.with-knowledge-nav .reading-layout > .toc-sidebar {
+			width: min(100%, 184px);
+			justify-self: start;
 		}
 	}
 
