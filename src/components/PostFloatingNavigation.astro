@@ -82,8 +82,8 @@ const { previous, next } = Astro.props;
 		width: max-content;
 		max-width: calc(100vw - 40px);
 		align-items: center;
-		gap: 3px;
-		padding: 3px;
+		gap: 4px;
+		padding: 4px;
 		transform: translateX(-50%);
 		border: 1px solid rgb(112 109 118 / 16%);
 		border-radius: 999px;
@@ -125,19 +125,19 @@ const { previous, next } = Astro.props;
 		min-height: 40px;
 		align-items: center;
 		justify-content: center;
-		gap: 0.65rem;
-		padding: 0 0.68rem;
+		gap: 12px;
+		padding: 0 12px;
 		border-radius: 999px;
 		color: var(--color-primary-text);
-		font-size: 0.78rem;
 		font-weight: 560;
-		line-height: 1.2;
 		text-decoration: none;
 		white-space: nowrap;
 		transition:
 			background-color 150ms ease,
 			color 150ms ease,
 			transform 150ms ease;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	.nav-action svg {
@@ -202,7 +202,7 @@ const { previous, next } = Astro.props;
 		.post-floating-nav {
 			bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 			width: 160px;
-			padding: 3px;
+			padding: 4px;
 			justify-content: space-between;
 			gap: 0;
 		}

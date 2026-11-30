@@ -1,18 +1,10 @@
 .collection-page h1 {
 	margin: 0;
-	font-size: clamp(2rem, 5vw, 2.5rem);
-	line-height: 1.25;
 	letter-spacing: -0.055em;
 }
 
 .collection-page h2 {
-	margin: 1.5rem 0 0.45rem;
-	font-size: 1.2rem;
-}
-
-.collection-page p,
-.collection-page li {
-	line-height: 1.7;
+	margin: 24px 0 8px;
 }
 
 .collection-page a {

@@ -24,40 +24,37 @@ const posts = sortPostsByDate(await getPublishedPosts());
 	.posts-page {
 		width: min(100% - 48px, 820px);
 		margin: 0 auto;
-		padding: 58px 0 100px;
+		padding: 56px 0 104px;
 	}
 
 	.posts-header {
-		padding-bottom: 2rem;
+		padding-bottom: 32px;
 		border-bottom: 1px solid var(--color-border);
 	}
 
 	.eyebrow {
-		margin: 0 0 0.75rem;
+		margin: 0 0 12px;
 		color: var(--color-secondary-text);
-		font-size: 0.82rem;
 		font-weight: 600;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	h1 {
 		margin: 0;
 		color: var(--color-primary-text);
-		font-size: clamp(2rem, 5vw, 2.5rem);
 		font-weight: 650;
 		letter-spacing: -0.055em;
-		line-height: 1.25;
 	}
 
 	.posts-description {
-		margin: 0.9rem 0 0;
+		margin: 16px 0 0;
 		color: var(--color-secondary-text);
-		font-size: 1rem;
-		line-height: 1.7;
 	}
 
 	@media (max-width: 520px) {
 		.posts-page {
-			width: calc(100% - 36px);
+			width: calc(100% - 32px);
 			padding-top: 40px;
 		}
 	}

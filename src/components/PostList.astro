@@ -45,7 +45,7 @@ const { posts, clampTitles, emptyMessage = '아직 게시된 글이 없습니다
 
 	.post-card {
 		display: block;
-		padding: 1.55rem 0 1.7rem;
+		padding: 24px 0 28px;
 		color: var(--color-primary-text);
 		text-decoration: none;
 	}
@@ -68,9 +68,10 @@ const { posts, clampTitles, emptyMessage = '아직 게시된 글이 없습니다
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 8px;
 		color: var(--color-secondary-text);
-		font-size: 0.78rem;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	.post-meta span:first-child {
@@ -79,13 +80,13 @@ const { posts, clampTitles, emptyMessage = '아직 게시된 글이 없습니다
 	}
 
 	h2 {
-		margin: 0.55rem 0 0.4rem;
+		margin: 8px 0 8px;
 		color: var(--color-primary-text);
-		font-size: 1.3rem;
 		font-weight: 620;
 		letter-spacing: -0.035em;
-		line-height: 1.45;
 		transition: color 140ms ease;
+		font-size: var(--font-heading-xl-size);
+		line-height: var(--font-heading-xl-line-height);
 	}
 
 	.clamp-titles h2 {
@@ -98,22 +99,17 @@ const { posts, clampTitles, emptyMessage = '아직 게시된 글이 없습니다
 	.post-card p {
 		margin: 0;
 		color: var(--color-secondary-text);
-		font-size: 0.94rem;
-		line-height: 1.7;
 	}
 
 	.empty-state {
-		padding: 2rem 0;
+		padding: 32px 0;
 		color: var(--color-secondary-text);
 	}
 
 	@media (max-width: 520px) {
 		.post-card {
-			padding: 1.3rem 0 1.45rem;
+			padding: 20px 0 24px;
 		}
 
-		h2 {
-			font-size: 1.18rem;
-		}
 	}
 </style>

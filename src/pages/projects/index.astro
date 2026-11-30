@@ -47,13 +47,13 @@ const remaining = projects.filter((project) => !featured.includes(project));
 	.project-grid {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.9rem;
-		margin-top: 1.4rem;
+		gap: 16px;
+		margin-top: 24px;
 	}
 	.project-card {
 		display: block;
 		min-width: 0;
-		padding: 1rem;
+		padding: 16px;
 		border: 1px solid var(--color-border);
 		border-radius: 0.65rem;
 		color: var(--color-primary-text);
@@ -62,12 +62,12 @@ const remaining = projects.filter((project) => !featured.includes(project));
 	.project-card:hover { border-color: var(--color-accent); }
 	.project-card h2 { margin: 0.25rem 0 0.5rem; }
 	.project-card p { margin: 0; color: var(--color-secondary-text); }
-	.project-card .project-tech { margin-top: 0.7rem; font-size: 0.8rem; }
+	.project-card .project-tech { margin-top: 0.7rem; font-size: var(--dil-text-sm-size); line-height: var(--dil-text-sm-line-height); }
 	.featured-card {
 		display: grid;
 		align-content: end;
 		min-height: 11rem;
-		padding: 1.25rem;
+		padding: 20px;
 		background: var(--color-subtle-surface);
 	}
 	@media (max-width: 767px) {

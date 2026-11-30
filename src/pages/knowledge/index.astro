@@ -35,13 +35,13 @@ const posts = sortPostsByDate(await getPublishedPosts());
 	.category-cards {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-		gap: 0.75rem;
-		margin: 1.75rem 0 2rem;
+		gap: 12px;
+		margin: 28px 0 32px;
 	}
 	.category-cards a {
 		display: grid;
-		gap: 0.4rem;
-		padding: 1rem;
+		gap: 8px;
+		padding: 16px;
 		border: 1px solid var(--color-border);
 		border-radius: 0.65rem;
 		background: var(--color-surface);
@@ -49,5 +49,5 @@ const posts = sortPostsByDate(await getPublishedPosts());
 		text-decoration: none;
 	}
 	.category-cards a:hover { border-color: var(--color-accent); }
-	.category-cards span { color: var(--color-secondary-text); font-size: 0.85rem; }
+	.category-cards span { color: var(--color-secondary-text); font-size: var(--dil-text-sm-size); line-height: var(--dil-text-sm-line-height); }
 </style>

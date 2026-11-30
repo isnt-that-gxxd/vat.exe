@@ -1,0 +1,34 @@
+---
+import { getCollection, render } from 'astro:content';
+import DocumentationArticle from '../../components/DocumentationArticle.astro';
+import { formatPostDate } from '../../lib/posts';
+
+export async function getStaticPaths() {
+	if (!import.meta.env.DEV) return [];
+
+	const drafts = await getCollection('knowledge', ({ data }) => data.draft);
+	return drafts.map((post) => ({
+		params: { slug: post.id },
+		props: { post },
+	}));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const dateIso = post.data.date.toISOString().slice(0, 10);
+const dateModifiedIso = post.data.updatedDate?.toISOString().slice(0, 10);
+---
+
+<DocumentationArticle
+	title={post.data.title}
+	description={post.data.description}
+	category={post.data.category}
+	tags={post.data.tags}
+	dateIso={dateIso}
+	dateModifiedIso={dateModifiedIso}
+	dateLabel={formatPostDate(post.data.date)}
+	headings={headings}
+	noindex
+>
+	<Content />
+</DocumentationArticle>

@@ -5,11 +5,14 @@ import { withBase } from '../lib/urls';
 interface Props {
 	category?: CategoryName;
 	overview: boolean;
+	drawer?: boolean;
+	active?: boolean;
 }
-const { category, overview } = Astro.props;
+const { category, overview, drawer = false, active = false } = Astro.props;
 ---
-<details class="knowledge-dropdown" data-knowledge-dropdown>
-	<summary aria-label="Knowledge 하위 메뉴">
+<details class:list={['knowledge-dropdown', { 'drawer-dropdown': drawer }]} data-knowledge-dropdown>
+	<summary class:list={{ 'active-section': drawer && active }} aria-label={drawer ? undefined : 'Knowledge 하위 메뉴'}>
+		{drawer && <span>Knowledge</span>}
 		<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none">
 			<path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" />
 		</svg>
@@ -29,7 +32,8 @@ const { category, overview } = Astro.props;
 	const dropdowns = document.querySelectorAll<HTMLDetailsElement>('[data-knowledge-dropdown]');
 	document.addEventListener('click', (event) => {
 		for (const dropdown of dropdowns) {
-			if (event.target instanceof Node && !dropdown.parentElement?.contains(event.target)) dropdown.open = false;
+			const group = dropdown.closest('.knowledge-menu') ?? dropdown;
+			if (event.target instanceof Node && !group.contains(event.target)) dropdown.open = false;
 		}
 	});
 	for (const dropdown of dropdowns) {
@@ -65,7 +69,32 @@ const { category, overview } = Astro.props;
 		list-style: none;
 	}
 	summary::-webkit-details-marker { display: none; }
-	summary svg { transition: transform 250ms ease; }
+	summary svg { flex: none; transition: transform 250ms ease; }
+	.drawer-dropdown summary {
+		display: flex;
+		width: 100%;
+		height: auto;
+		min-height: 60px;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 0 16px;
+		border-radius: 0.4rem;
+		color: var(--color-primary-text);
+		font-weight: 500;
+		transition: background-color 250ms ease, color 250ms ease;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
+	}
+	.drawer-dropdown summary:hover,
+	.drawer-dropdown summary:focus-visible {
+		background: var(--color-subtle-surface);
+		color: var(--color-accent-hover);
+	}
+	.drawer-dropdown .active-section {
+		color: var(--color-accent-hover);
+		font-weight: 600;
+	}
 	details[open] svg { transform: rotate(180deg); }
 	details[open] .knowledge-options {
 		animation: reveal-options 250ms ease-out;
@@ -83,28 +112,29 @@ const { category, overview } = Astro.props;
 	.knowledge-options {
 		display: grid;
 		min-width: 16rem;
-		gap: 0.25rem;
-		padding: 0.55rem;
+		gap: 4px;
+		padding: 8px;
 		border: 1px solid var(--color-border);
 		border-radius: 0.5rem;
 		background: #fff;
 	}
 	a {
 		display: grid;
-		gap: 0.4rem;
-		padding: 0.9rem 1rem;
+		gap: 8px;
+		padding: 16px 16px;
 		text-align: left;
 		border-radius: 0.3rem;
 		color: var(--color-secondary-text);
-		font-size: 0.86rem;
 		text-decoration: none;
 		transition: background-color 250ms ease, color 250ms ease;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 	strong {
 		color: var(--color-primary-text);
 		transition: color 250ms ease;
 	}
-	span { line-height: 1.55; }
+
 	a:hover, a:focus-visible, a[aria-current='location'] {
 		background: var(--color-subtle-surface);
 		color: var(--color-accent-hover);
@@ -112,9 +142,9 @@ const { category, overview } = Astro.props;
 	a:hover strong, a:focus-visible strong { color: var(--color-accent-hover); }
 	@media (prefers-reduced-motion: reduce) {
 		details[open] .knowledge-options { animation: none; }
-		summary svg, a, strong { transition: none; }
+		summary svg, .drawer-dropdown summary, a, strong { transition: none; }
 	}
-	@media (min-width: 901px) {
+	@media (min-width: 1024px) {
 		details { position: static; }
 		.knowledge-options {
 			position: absolute;

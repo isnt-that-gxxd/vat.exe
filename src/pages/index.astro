@@ -107,47 +107,43 @@ const featuredPosts = getFeaturedPosts(publishedPosts);
 	}
 
 	.hero {
-		padding: 0 0 3.1rem;
+		padding: 0 0 48px;
 		border-bottom: 1px solid var(--color-border);
 	}
 
 	h1 {
 		margin: 0;
 		color: var(--color-primary-text);
-		font-size: clamp(2.35rem, 5vw, 3.25rem);
 		font-weight: 650;
 		letter-spacing: -0.06em;
-		line-height: 1.22;
 		word-break: keep-all;
 	}
 
 	.hero-description {
-		margin: 1rem 0 0;
+		margin: 16px 0 0;
 		color: var(--color-secondary-text);
-		font-size: 1.08rem;
-		line-height: 1.75;
+		font-size: var(--dil-text-xl-size);
+		line-height: var(--dil-text-xl-line-height);
 	}
 
 	.latest-section,
 	.featured-section {
-		margin-top: 2.8rem;
+		margin-top: 48px;
 	}
 
 	.section-heading {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 0.9rem;
+		gap: 16px;
+		margin-bottom: 16px;
 	}
 
 	.section-heading h2 {
 		margin: 0;
 		color: var(--color-primary-text);
-		font-size: 1.65rem;
 		font-weight: 650;
 		letter-spacing: -0.035em;
-		line-height: 1.3;
 	}
 
 	.view-all {
@@ -155,10 +151,11 @@ const featuredPosts = getFeaturedPosts(publishedPosts);
 		min-height: 44px;
 		flex: none;
 		align-items: center;
-		gap: 0.3rem;
+		gap: 4px;
 		color: var(--color-secondary-text);
-		font-size: 0.82rem;
 		text-decoration: none;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 
 	.view-all:visited {
@@ -184,7 +181,7 @@ const featuredPosts = getFeaturedPosts(publishedPosts);
 
 	.post-card {
 		display: block;
-		padding: 1.35rem 0 1.45rem;
+		padding: 20px 0 24px;
 		color: var(--color-primary-text);
 		text-decoration: none;
 	}
@@ -210,9 +207,10 @@ const featuredPosts = getFeaturedPosts(publishedPosts);
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 8px;
 		color: var(--color-secondary-text);
-		font-size: 0.78rem;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	.post-meta span:first-child {
@@ -221,14 +219,14 @@ const featuredPosts = getFeaturedPosts(publishedPosts);
 	}
 
 	h3 {
-		margin: 0.5rem 0 0.35rem;
+		margin: 8px 0 4px;
 		color: var(--color-primary-text);
-		font-size: 1.16rem;
 		font-weight: 620;
 		letter-spacing: -0.03em;
-		line-height: 1.5;
 		overflow-wrap: anywhere;
 		word-break: keep-all;
+		font-size: var(--font-heading-lg-size);
+		line-height: var(--font-heading-lg-line-height);
 	}
 
 	.post-card:visited h3,
@@ -245,21 +243,19 @@ const featuredPosts = getFeaturedPosts(publishedPosts);
 	.featured-card p {
 		margin: 0;
 		color: var(--color-secondary-text);
-		font-size: 0.92rem;
-		line-height: 1.7;
 		overflow-wrap: anywhere;
 	}
 
 	.empty-state {
 		margin: 0;
-		padding: 1.5rem 0;
+		padding: 24px 0;
 		color: var(--color-secondary-text);
 	}
 
 	.featured-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem;
+		gap: 16px;
 	}
 
 	.featured-grid article {
@@ -283,75 +279,54 @@ const featuredPosts = getFeaturedPosts(publishedPosts);
 	}
 
 	.featured-card-content {
-		padding: 1.05rem 1.1rem 1.2rem;
+		padding: 16px 16px 20px;
 	}
 
 	@media (max-width: 600px) {
 		.home-page {
-			padding-top: 36px;
+			padding-top: 40px;
 			padding-bottom: 72px;
 		}
 
 		.hero {
-			padding-bottom: 1.7rem;
+			padding-bottom: 28px;
 		}
 
 		h1 {
-			font-size: clamp(1.85rem, 7.5vw, 2.25rem);
 			letter-spacing: -0.05em;
-			line-height: 1.25;
 		}
 
 		.hero-description {
-			margin-top: 0.8rem;
-			font-size: 0.98rem;
-			line-height: 1.65;
+			margin-top: 12px;
 		}
 
 		.latest-section {
-			margin-top: 1.7rem;
+			margin-top: 28px;
 		}
 
 		.featured-section {
-			margin-top: 1.9rem;
+			margin-top: 32px;
 		}
 
 		.section-heading {
-			margin-bottom: 0.55rem;
-		}
-
-		.section-heading h2 {
-			font-size: 1.35rem;
-			line-height: 1.4;
-		}
-
-		.view-all {
-			font-size: 0.8rem;
+			margin-bottom: 8px;
 		}
 
 		.post-card {
-			padding: 1rem 0 1.1rem;
+			padding: 16px 0 16px;
 		}
 
 		.post-card h3 {
-			margin-top: 0.4rem;
-			font-size: 1.08rem;
-			line-height: 1.45;
-		}
-
-		.post-card p,
-		.featured-card p {
-			font-size: 0.9rem;
-			line-height: 1.6;
+			margin-top: 8px;
 		}
 
 		.featured-grid {
 			grid-template-columns: 1fr;
-			gap: 0.65rem;
+			gap: 12px;
 		}
 
 		.featured-card-content {
-			padding: 0.95rem 1rem 1.05rem;
+			padding: 16px 16px 16px;
 		}
 	}
 

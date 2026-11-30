@@ -6,7 +6,10 @@ const { label } = Astro.props;
 ---
 <aside class="topic-sidebar document-sidebar" aria-label={label}>
 	<button type="button" data-document-toggle aria-expanded="false" aria-controls="document-navigation">
-		{label} <span aria-hidden="true">⌄</span>
+		{label}
+		<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none">
+			<path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" />
+		</svg>
 	</button>
 	<div id="document-navigation" class="document-navigation">
 		<slot />
@@ -38,28 +41,33 @@ const { label } = Astro.props;
 		background: var(--color-subtle-surface);
 		color: var(--color-accent-hover);
 	}
+	button svg {
+		flex: none;
+		transition: transform 250ms ease;
+	}
+	button[aria-expanded='true'] svg { transform: rotate(180deg); }
 	.document-navigation {
 		position: sticky;
 		top: calc(var(--site-header-height, 64px) + 1rem);
 		max-height: calc(100dvh - var(--site-header-height, 64px) - 2rem);
 		overflow: auto;
-		padding: 0.3rem 0.65rem 0.3rem 0.2rem;
+		padding: 4px 12px 4px 4px;
 		scrollbar-width: thin;
 	}
 	.document-navigation :global(.document-links) {
 		display: grid;
-		gap: 0.2rem;
+		gap: 4px;
 	}
 	.document-navigation :global(.document-link) {
 		display: block;
-		padding: 0.45rem 0.55rem;
+		padding: 8px 8px;
 		border-radius: 0.4rem;
 		color: var(--color-secondary-text);
-		font-size: 0.85rem;
-		line-height: 1.45;
 		text-decoration: none;
 		overflow-wrap: anywhere;
 		transition: background-color 250ms ease, color 250ms ease;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 	.document-navigation :global(.document-link:hover),
 	.document-navigation :global(.document-link:focus-visible),
@@ -77,8 +85,9 @@ const { label } = Astro.props;
 			min-height: 44px;
 			align-items: center;
 			justify-content: space-between;
-			padding: 0.55rem;
-			border: 1px solid var(--color-border);
+			gap: 16px;
+			padding: 8px 16px;
+			border: 0;
 			border-radius: 0.4rem;
 			background: var(--color-surface);
 			font: inherit;
@@ -87,11 +96,15 @@ const { label } = Astro.props;
 		.document-navigation {
 			position: static;
 			max-height: min(60dvh, 32rem);
-			padding-top: 0.65rem;
+			padding-top: 12px;
 		}
 		button[aria-expanded='false'] + .document-navigation { display: none; }
+		:global(html.with-knowledge-nav) button {
+			font-size: var(--dil-text-sm-size);
+			line-height: var(--dil-text-sm-line-height);
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		button, .document-navigation :global(.document-link) { transition: none; }
+		button, button svg, .document-navigation :global(.document-link) { transition: none; }
 	}
 </style>

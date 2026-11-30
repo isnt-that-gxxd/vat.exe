@@ -19,30 +19,31 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2);
 		top: calc(var(--site-header-height, 64px) + 1.5rem);
 		max-height: calc(100dvh - var(--site-header-height, 64px) - 3rem);
 		overflow: auto;
-		padding: 0.35rem 0 0.35rem 0.9rem;
+		padding: 4px 0 4px 16px;
 		border-left: 1px solid var(--color-border);
 	}
 	p {
-		margin: 0 0 0.65rem;
+		margin: 0 0 12px;
 		color: var(--color-secondary-text);
-		font-size: 0.75rem;
 		font-weight: 650;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 	a {
 		display: block;
-		padding: 0.35rem 0;
+		padding: 4px 0;
 		color: var(--color-secondary-text);
-		font-size: 0.78rem;
-		line-height: 1.45;
 		overflow-wrap: anywhere;
 		text-decoration: none;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 	a:hover { color: var(--color-accent-hover); }
 	@media (max-width: 1023px) {
 		nav {
 			position: static;
 			max-height: none;
-			padding: 1rem 0 0;
+			padding: 16px 0 0;
 			border-left: 0;
 			border-top: 1px solid var(--color-border);
 		}

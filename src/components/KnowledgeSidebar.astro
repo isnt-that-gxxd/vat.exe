@@ -54,7 +54,16 @@ const categories = categoryNames.map((name) => {
 </DocumentSidebar>
 
 <style>
-	section h2 { margin: 0.8rem 0 0; font-size: inherit; }
+	section h2 { margin: 0.8rem 0 0; }
+	section h2,
+	summary {
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
+	}
+	.document-links > .document-link,
+	section h2 .document-link {
+		font-weight: 650;
+	}
 	details { margin-left: 0.55rem; }
 	@supports (interpolate-size: allow-keywords) and selector(::details-content) {
 		details {
@@ -76,12 +85,11 @@ const categories = categoryNames.map((name) => {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
-		padding: 0.45rem 0.55rem;
+		gap: 8px;
+		padding: 8px 8px;
 		border-radius: 0.4rem;
 		color: var(--color-secondary-text);
 		cursor: pointer;
-		font-size: 0.85rem;
 		font-weight: 650;
 		list-style: none;
 		transition: background-color 250ms ease, color 250ms ease;
@@ -100,8 +108,8 @@ const categories = categoryNames.map((name) => {
 		summary, summary svg { transition: none; }
 	}
 	ul {
-		margin: 0.15rem 0 0;
-		padding-left: 0.55rem;
+		margin: 4px 0 0;
+		padding-left: 8px;
 		list-style: none;
 	}
 	.overview-navigation li span {

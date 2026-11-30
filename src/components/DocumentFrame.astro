@@ -17,9 +17,9 @@ const { floatingNavigation } = Astro.props;
 		grid-template-columns: minmax(0, 230px) minmax(0, 820px);
 		grid-template-areas: 'topics article';
 		justify-content: start;
-		gap: clamp(24px, 3vw, 48px);
+		gap: 32px;
 		margin: 0 auto;
-		padding: 38px 0 96px;
+		padding: 40px 0 96px;
 	}
 
 	.reading-layout.has-toc {
@@ -47,7 +47,7 @@ const { floatingNavigation } = Astro.props;
 				minmax(0, 820px)
 				minmax(var(--knowledge-sidebar-width), 1fr);
 			grid-template-areas: 'topics article toc';
-			padding-inline: 1.25rem;
+			padding-inline: 20px;
 		}
 
 		html.with-knowledge-nav .reading-layout > .topic-sidebar {
@@ -64,12 +64,15 @@ const { floatingNavigation } = Astro.props;
 	@media (max-width: 1023px) {
 		.reading-layout,
 		.reading-layout.has-toc {
-			width: min(100% - 36px, 820px);
+			width: min(100% - 32px, 820px);
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-areas: 'topics' 'article';
-			gap: 1.4rem;
-			padding-top: 1.5rem;
+			gap: 24px;
+			padding-top: 24px;
 		}
 		.reading-layout.has-toc { grid-template-areas: 'topics' 'article' 'toc'; }
+		html.with-knowledge-nav .reading-layout > .document-sidebar {
+			margin-bottom: 8px;
+		}
 	}
 </style>

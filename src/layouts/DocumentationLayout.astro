@@ -1,4 +1,5 @@
 ---
+import '../styles/typography.css';
 import Footer from '../components/Footer.astro';
 import KnowledgeDropdown from '../components/KnowledgeDropdown.astro';
 import { categoryNames, categoryPath, type CategoryName } from '../lib/categories';
@@ -156,14 +157,12 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 					{navItems.map(({ label, href, active }) => {
 						const current = active ? (pathname === href ? 'page' : 'location') : undefined;
 						return label === 'Knowledge' ? (
-							<div class="knowledge-menu">
-								<a class:list={{ current: active }} href={withBase(href)} aria-current={current}>{label}</a>
-								<KnowledgeDropdown category={activeCategory} overview={knowledgeOverview} />
-							</div>
+							<KnowledgeDropdown category={activeCategory} overview={knowledgeOverview} active={active} drawer />
 						) : (
 							<a class:list={{ current: active }} href={withBase(href)} aria-current={current}>{label}</a>
 						);
-					})}				</nav>
+					})}
+				</nav>
 			</aside>
 		</div>
 		<div class="site-content">
@@ -332,6 +331,9 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 			drawerClose.addEventListener('click', closeDrawer);
 			drawerBackdrop.addEventListener('click', closeDrawer);
 			document.addEventListener('keydown', trapFocus, true);
+			window.matchMedia('(min-width: 1024px)').addEventListener('change', ({ matches }) => {
+				if (matches) closeDrawer();
+			});
 		</script>
 	</body>
 </html>
@@ -355,8 +357,10 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 	:global(html) {
 		scroll-behavior: smooth;
 		--primary-header-height: 64px;
+
+
 		--site-header-height: var(--primary-header-height);
-		scroll-padding-top: calc(var(--site-header-height) + 1rem);
+		scroll-padding-top: calc(var(--site-header-height) + 16px);
 	}
 
 	:global(html.with-knowledge-nav) {
@@ -387,13 +391,14 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 		z-index: 20;
 		top: 0.75rem;
 		left: 0.75rem;
-		padding: 0.65rem 0.9rem;
+		padding: 12px 16px;
 		transform: translateY(-160%);
 		border-radius: 0.4rem;
 		background: var(--color-primary-text);
 		color: #fff;
-		font-size: 0.875rem;
 		text-decoration: none;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 
 	.skip-link:focus {
@@ -423,12 +428,13 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 		grid-column: 1;
 		justify-self: start;
 		align-items: center;
-		gap: 0.65rem;
+		gap: 12px;
 		color: var(--color-primary-text);
-		font-size: 0.95rem;
 		font-weight: 650;
 		letter-spacing: -0.02em;
 		text-decoration: none;
+		font-size: var(--dil-text-md-size);
+		line-height: var(--dil-text-md-line-height);
 	}
 
 	.brand-mark {
@@ -440,8 +446,9 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 		border-radius: 8px;
 		color: var(--color-secondary-text);
 		font-family: Georgia, serif;
-		font-size: 1.15rem;
 		font-style: italic;
+		font-size: var(--dil-text-xl-size);
+		line-height: var(--dil-text-xl-line-height);
 	}
 
 	.top-nav {
@@ -449,7 +456,7 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 		grid-column: 2;
 		height: 100%;
 		align-items: center;
-		gap: 1.7rem;
+		gap: 28px;
 		justify-self: center;
 	}
 
@@ -459,8 +466,9 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 		height: 100%;
 		align-items: center;
 		color: var(--color-secondary-text);
-		font-size: 0.84rem;
 		text-decoration: none;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 
 	.top-nav a:hover {
@@ -494,48 +502,24 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 		height: 44px;
 		align-items: stretch;
 		justify-content: center;
-		gap: clamp(0.7rem, 4vw, 1.9rem);
+		gap: 32px;
 		border-top: 1px solid var(--color-border);
 	}
 	.knowledge-subnav a {
 		display: inline-flex;
 		align-items: center;
-		padding: 0 0.3rem;
+		padding: 0 4px;
 		border-bottom: 2px solid transparent;
 		color: var(--color-secondary-text);
-		font-size: 0.84rem;
 		text-decoration: none;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 	.knowledge-subnav a:hover,
 	.knowledge-subnav a[aria-current] {
 		border-bottom-color: var(--color-accent);
 		color: var(--color-accent-hover);
 	}
-	.drawer-nav .knowledge-menu {
-		display: grid;
-		height: auto;
-		grid-template-columns: minmax(0, 1fr) 2.75rem;
-		align-items: start;
-	}
-	.drawer-nav .knowledge-menu :global(details) {
-		grid-column: 1 / -1;
-		grid-row: 1;
-		pointer-events: none;
-	}
-	.drawer-nav .knowledge-menu > a {
-		z-index: 1;
-		grid-column: 1;
-		grid-row: 1;
-	}
-	.drawer-nav .knowledge-menu :global(summary) {
-		height: 60px;
-		margin-left: auto;
-		pointer-events: auto;
-	}
-	.drawer-nav .knowledge-menu :global(.knowledge-options) {
-		pointer-events: auto;
-	}
-
 	.menu-toggle {
 		display: none;
 	}
@@ -594,8 +578,9 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 		align-items: center;
 		justify-content: space-between;
 		color: var(--color-primary-text);
-		font-size: 1rem;
 		font-weight: 650;
+		font-size: var(--font-heading-sm-size);
+		line-height: var(--font-heading-sm-line-height);
 	}
 
 	.drawer-close,
@@ -667,10 +652,11 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 		padding: 0 16px;
 		border-radius: 0;
 		color: var(--color-primary-text);
-		font-size: 17px;
 		font-weight: 500;
 		text-decoration: none;
 		transition: color 300ms ease-in-out;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 
 	.drawer-nav a:hover {
@@ -687,11 +673,19 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 		outline-offset: 2px;
 	}
 
-	@media (max-width: 900px) {
+	@media (max-width: 1023px) {
+		:global(html.with-knowledge-nav) {
+			--site-header-height: var(--primary-header-height);
+		}
+
+		.knowledge-subnav {
+			display: none;
+		}
+
 		.header-inner {
 			display: flex;
-			width: calc(100% - 36px);
-			gap: 0.75rem;
+			width: calc(100% - 32px);
+			gap: 12px;
 			justify-content: space-between;
 		}
 
@@ -716,7 +710,7 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
 
 	@media (max-width: 600px) {
 		:global(:root) {
-			--home-content-width: calc(100% - 36px);
+			--home-content-width: calc(100% - 32px);
 		}
 	}
 

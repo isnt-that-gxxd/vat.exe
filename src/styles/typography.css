@@ -1,0 +1,52 @@
+:root {
+	--dil-text-xs-size: 0.75rem;
+	--dil-text-xs-line-height: 1rem;
+	--dil-text-sm-size: 0.875rem;
+	--dil-text-sm-line-height: 1.25rem;
+	--dil-text-md-size: 1rem;
+	--dil-text-md-line-height: 1.625rem;
+	--dil-text-xl-size: 1.25rem;
+	--dil-text-xl-line-height: 1.75rem;
+
+	--font-heading-sm-size: 1rem;
+	--font-heading-sm-line-height: 1.625rem;
+	--font-heading-lg-size: 1.125rem;
+	--font-heading-lg-line-height: 1.75rem;
+	--font-heading-xl-size: 1.25rem;
+	--font-heading-xl-line-height: 1.75rem;
+	--font-heading2xl-size: 1.5rem;
+	--font-heading2xl-line-height: 1.75rem;
+	--font-heading3xl-size: 3rem;
+	--font-heading3xl-line-height: 3rem;
+}
+
+body {
+	font-size: var(--dil-text-md-size);
+	line-height: var(--dil-text-md-line-height);
+}
+
+h1 {
+	font-size: var(--font-heading3xl-size);
+	line-height: var(--font-heading3xl-line-height);
+}
+
+h2 {
+	font-size: var(--font-heading2xl-size);
+	line-height: var(--font-heading2xl-line-height);
+}
+
+h3 {
+	font-size: var(--font-heading-xl-size);
+	line-height: var(--font-heading-xl-line-height);
+}
+
+h4 {
+	font-size: var(--font-heading-lg-size);
+	line-height: var(--font-heading-lg-line-height);
+}
+
+h5,
+h6 {
+	font-size: var(--font-heading-sm-size);
+	line-height: var(--font-heading-sm-line-height);
+}

@@ -532,7 +532,8 @@ const retryExample = `async function withRetry<T>(
 	.topic-menu {
 		position: sticky;
 		top: 94px;
-		font-size: 0.85rem;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 
 	.topic-menu summary {
@@ -542,28 +543,28 @@ const retryExample = `async function withRetry<T>(
 	.topic-links {
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
+		gap: 4px;
 	}
 
 	.nav-caption,
 	.toc-title {
-		margin: 0 0 0.8rem;
+		margin: 0 0 12px;
 		color: var(--color-secondary-text);
-		font-size: 0.72rem;
 		font-weight: 650;
 		letter-spacing: 0.075em;
 		text-transform: uppercase;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	.nav-caption:not(:first-child) {
-		margin-top: 1.8rem;
+		margin-top: 32px;
 	}
 
 	.topic-links a {
-		padding: 0.55rem 0.7rem;
+		padding: 8px 12px;
 		border-radius: 0.4rem;
 		color: var(--color-secondary-text);
-		line-height: 1.4;
 		text-decoration: none;
 	}
 
@@ -572,10 +573,9 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	.topic-links > span {
-		padding: 0.55rem 0.7rem;
+		padding: 8px 12px;
 		border-radius: 0.4rem;
 		color: var(--color-secondary-text);
-		line-height: 1.4;
 	}
 
 	.topic-links a:hover {
@@ -604,10 +604,11 @@ const retryExample = `async function withRetry<T>(
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.55rem;
-		margin: 0 0 2rem;
+		gap: 8px;
+		margin: 0 0 32px;
 		color: var(--color-secondary-text);
-		font-size: 0.77rem;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	.breadcrumbs a,
@@ -644,69 +645,74 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	.article-header {
-		padding-bottom: 2rem;
+		padding-bottom: 32px;
 		border-bottom: 1px solid var(--color-border);
 	}
 
 	.post-header {
-		padding-bottom: 0.35rem;
+		padding-bottom: 4px;
 		border-bottom: 0;
 	}
 
 	.eyebrow {
-		margin: 0 0 0.8rem;
+		margin: 0 0 12px;
 		color: var(--color-secondary-text);
-		font-size: 0.82rem;
 		font-weight: 600;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 
 	.eyebrow span {
-		margin: 0 0.22rem;
+		margin: 0 4px;
 		color: var(--color-secondary-text);
 	}
 
 	h1 {
 		margin: 0;
 		color: var(--color-primary-text);
-		font-size: clamp(2rem, 3.4vw, 2.55rem);
 		font-weight: 650;
 		letter-spacing: -0.055em;
-		line-height: 1.28;
 	}
 
 	.dek {
-		margin: 1.1rem 0 1.4rem;
+		margin: 16px 0 24px;
 		color: var(--color-secondary-text);
-		font-size: 1.05rem;
-		line-height: 1.75;
+		font-size: var(--dil-text-xl-size);
+		line-height: var(--dil-text-xl-line-height);
 	}
 
 	.article-meta {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.55rem;
+		gap: 8px;
 		color: var(--color-secondary-text);
-		font-size: 0.78rem;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
+	}
+
+	.post-header .article-meta {
+		margin-top: 24px;
 	}
 
 	.post-tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin: 1rem 0 0;
+		gap: 8px;
+		margin: 16px 0 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	.post-tags li {
+		padding: 4px 8px;
+		border: 1px solid var(--color-border);
+		border-radius: 999px;
+		background: var(--color-surface);
 		color: var(--color-secondary-text);
-		font-size: 0.76rem;
-		line-height: 1.5;
-	}
-
-	.post-tags li:not(:last-child)::after {
-		content: ' ·';
+		overflow-wrap: anywhere;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	.author-avatar {
@@ -718,7 +724,8 @@ const retryExample = `async function withRetry<T>(
 		border-radius: 50%;
 		background: var(--color-surface);
 		color: var(--color-secondary-text);
-		font-size: 0.7rem;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	.meta-dot {
@@ -726,51 +733,41 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	.article-body {
-		padding-top: 0.3rem;
+		padding-top: 4px;
 		color: var(--color-primary-text);
-		font-size: 1.04rem;
-		line-height: 1.78;
 		overflow-wrap: break-word;
 	}
 
-	.reading-layout.has-post-navigation .article-body {
-		line-height: 1.5;
-	}
-
 	.article-body section {
-		margin-top: 2.6rem;
+		margin-top: 40px;
 	}
 
 	.article-body h2 {
-		margin: 0 0 1rem;
+		margin: 0 0 16px;
 		color: var(--color-primary-text);
-		font-size: 1.55rem;
 		font-weight: 620;
 		letter-spacing: -0.04em;
-		line-height: 1.4;
-		scroll-margin-top: 0.5rem;
+		scroll-margin-top: 8px;
 	}
 
 	.article-body > h2 {
-		margin-top: 2.6rem;
+		margin-top: 40px;
 	}
 
 	.article-body h3 {
-		margin: 2rem 0 0.65rem;
+		margin: 32px 0 12px;
 		color: var(--color-primary-text);
-		font-size: 1.17rem;
 		font-weight: 620;
 		letter-spacing: -0.025em;
-		line-height: 1.5;
-		scroll-margin-top: 0.5rem;
+		scroll-margin-top: 8px;
 	}
 
 	.article-body p {
-		margin: 0 0 1.15rem;
+		margin: 0 0 20px;
 	}
 
 	.reading-layout.has-post-navigation .article-body > p {
-		margin: 0 0 0.5em;
+		margin: 0 0 8px;
 	}
 
 	.article-body strong {
@@ -779,25 +776,26 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	.article-body code:not(pre code) {
-		padding: 0.12em 0.36em;
+		padding: 4px 4px;
 		border: 1px solid var(--color-border);
 		border-radius: 0.3rem;
 		background: var(--color-subtle-surface);
 		color: var(--color-primary-text);
 		font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-		font-size: 0.83em;
 		white-space: nowrap;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 
 	.article-body ul {
 		display: grid;
-		gap: 0.48rem;
-		margin: 0.9rem 0 1.4rem;
-		padding-left: 1.35rem;
+		gap: 8px;
+		margin: 16px 0 24px;
+		padding-left: 20px;
 	}
 
 	.article-body li {
-		padding-left: 0.15rem;
+		padding-left: 4px;
 	}
 
 	.article-body li::marker {
@@ -805,8 +803,8 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	blockquote {
-		margin: 1.7rem 0;
-		padding: 0.2rem 0 0.2rem 1.15rem;
+		margin: 28px 0;
+		padding: 4px 0 4px 20px;
 		border-left: 2px solid var(--color-border);
 		color: var(--color-secondary-text);
 	}
@@ -816,7 +814,7 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	.code-card {
-		margin: 1.5rem 0 1.8rem;
+		margin: 24px 0 32px;
 		overflow: hidden;
 		border: 1px solid var(--color-border);
 		border-radius: 0.65rem;
@@ -828,30 +826,32 @@ const retryExample = `async function withRetry<T>(
 		min-height: 43px;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0 0.85rem 0 1rem;
+		padding: 0 12px 0 16px;
 		border-bottom: 1px solid var(--color-border);
 		background: var(--color-subtle-surface);
 	}
 
 	.language-label {
 		color: var(--color-secondary-text);
-		font-size: 0.74rem;
 		font-weight: 550;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	.copy-button {
 		display: inline-flex;
 		min-height: 30px;
 		align-items: center;
-		gap: 0.4rem;
-		padding: 0.3rem 0.55rem;
+		gap: 8px;
+		padding: 4px 8px;
 		border: 1px solid transparent;
 		border-radius: 0.35rem;
 		background: transparent;
 		color: var(--color-secondary-text);
 		cursor: pointer;
 		font: inherit;
-		font-size: 0.73rem;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	.copy-button:hover,
@@ -885,11 +885,11 @@ const retryExample = `async function withRetry<T>(
 	.code-surface pre {
 		min-width: max-content;
 		margin: 0;
-		padding: 1rem 1.1rem 1.2rem;
+		padding: 16px 16px 20px;
 		background: var(--color-surface) !important;
-		font-size: 0.8rem;
-		line-height: 1.72;
 		tab-size: 2;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 
 	.code-surface code {
@@ -897,8 +897,8 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	.compact-code .code-surface pre {
-		padding-top: 0.8rem;
-		padding-bottom: 0.9rem;
+		padding-top: 12px;
+		padding-bottom: 16px;
 	}
 
 	.sr-only {
@@ -913,7 +913,7 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	.table-wrap {
-		margin: 1.45rem 0 1.8rem;
+		margin: 24px 0 32px;
 		overflow-x: auto;
 		border: 1px solid var(--color-border);
 		border-radius: 0.55rem;
@@ -922,23 +922,24 @@ const retryExample = `async function withRetry<T>(
 	table {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 0.84rem;
-		line-height: 1.55;
 		text-align: left;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 
 	caption {
-		padding: 0.75rem 0.9rem;
+		padding: 12px 16px;
 		border-bottom: 1px solid var(--color-border);
 		color: var(--color-secondary-text);
-		font-size: 0.78rem;
 		text-align: left;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	th,
 	td {
 		min-width: 110px;
-		padding: 0.72rem 0.85rem;
+		padding: 12px 12px;
 		border-bottom: 1px solid var(--color-border);
 		vertical-align: top;
 	}
@@ -946,8 +947,9 @@ const retryExample = `async function withRetry<T>(
 	th {
 		background: var(--color-subtle-surface);
 		color: var(--color-primary-text);
-		font-size: 0.76rem;
 		font-weight: 620;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	td {
@@ -959,15 +961,15 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	.article-body ul.check-list {
-		gap: 0.6rem;
-		margin: 1.1rem 0 1.4rem;
+		gap: 8px;
+		margin: 16px 0 24px;
 		padding: 0;
 		list-style: none;
 	}
 
 	.check-list li {
 		position: relative;
-		padding-left: 1.55rem;
+		padding-left: 24px;
 	}
 
 	.check-list li::before {
@@ -982,36 +984,38 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	.article-footer {
-		margin-top: 3.5rem;
-		padding: 1.5rem 0;
+		margin-top: 56px;
+		padding: 24px 0;
 		border-top: 1px solid var(--color-border);
 		border-bottom: 1px solid var(--color-border);
 		text-align: center;
 	}
 
 	.article-footer > p {
-		margin: 0 0 0.85rem;
+		margin: 0 0 12px;
 		color: var(--color-secondary-text);
-		font-size: 0.9rem;
 		font-weight: 550;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 
 	.feedback-actions {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 0.55rem;
+		gap: 8px;
 	}
 
 	.feedback-actions button {
-		padding: 0.52rem 0.8rem;
+		padding: 8px 12px;
 		border: 1px solid var(--color-border);
 		border-radius: 0.4rem;
 		background: var(--color-surface);
 		color: var(--color-secondary-text);
 		cursor: pointer;
 		font: inherit;
-		font-size: 0.77rem;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	.feedback-actions button:hover {
@@ -1028,21 +1032,21 @@ const retryExample = `async function withRetry<T>(
 		top: 94px;
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
-		padding-left: 0.9rem;
+		gap: 4px;
+		padding-left: 16px;
 		border-left: 1px solid var(--color-border);
-		font-size: 0.76rem;
+		font-size: var(--dil-text-sm-size);
+		line-height: var(--dil-text-sm-line-height);
 	}
 
 	.toc-title {
-		margin-bottom: 0.55rem;
+		margin-bottom: 8px;
 	}
 
 	.toc-menu a,
 	.toc-menu a:visited {
-		padding: 0.36rem 0;
+		padding: 4px 0;
 		color: var(--color-secondary-text);
-		line-height: 1.45;
 		text-decoration: none;
 	}
 
@@ -1051,9 +1055,10 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	.toc-menu a.toc-subitem {
-		padding-left: 0.65rem;
+		padding-left: 12px;
 		color: var(--color-secondary-text);
-		font-size: 0.72rem;
+		font-size: var(--dil-text-xs-size);
+		line-height: var(--dil-text-xs-line-height);
 	}
 
 	.toc-menu a.toc-subitem:hover {
@@ -1074,9 +1079,10 @@ const retryExample = `async function withRetry<T>(
 			justify-content: space-between;
 			color: var(--color-secondary-text);
 			cursor: pointer;
-			font-size: 0.86rem;
 			font-weight: 550;
 			list-style: none;
+			font-size: var(--dil-text-sm-size);
+			line-height: var(--dil-text-sm-line-height);
 		}
 
 		.topic-menu summary::-webkit-details-marker {
@@ -1093,11 +1099,11 @@ const retryExample = `async function withRetry<T>(
 		}
 
 		.topic-links {
-			padding: 0 0 0.9rem;
+			padding: 0 0 16px;
 		}
 
 		.topic-links .nav-caption {
-			margin-top: 0.65rem;
+			margin-top: 12px;
 		}
 
 		.toc-sidebar {
@@ -1108,8 +1114,8 @@ const retryExample = `async function withRetry<T>(
 			position: static;
 			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 0 0.8rem;
-			padding: 1rem 0 0;
+			gap: 0 12px;
+			padding: 16px 0 0;
 			border-top: 1px solid var(--color-border);
 			border-left: 0;
 		}
@@ -1119,38 +1125,21 @@ const retryExample = `async function withRetry<T>(
 		}
 
 		.toc-menu a {
-			padding: 0.4rem 0;
+			padding: 8px 0;
 		}
 
 		.toc-menu a.toc-subitem {
-			padding-left: 0.35rem;
+			padding-left: 4px;
 		}
 	}
 
 	@media (max-width: 520px) {
 		.breadcrumbs {
-			margin-bottom: 1.5rem;
-			font-size: 0.72rem;
+			margin-bottom: 24px;
 		}
 
 		.article-header {
-			padding-bottom: 1.55rem;
-		}
-
-		h1 {
-			font-size: 2rem;
-		}
-
-		.dek {
-			font-size: 0.98rem;
-		}
-
-		.article-body {
-			font-size: 1rem;
-		}
-
-		.article-body h2 {
-			font-size: 1.42rem;
+			padding-bottom: 24px;
 		}
 
 		.toc-menu {
