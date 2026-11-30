@@ -1,5 +1,5 @@
 ---
-title: "[AI 기초 | 3강] Prompt부터 Structured Output, API까지"
+title: "[AI 기초 | 4강] Prompt부터 Structured Output, API까지"
 description: "Prompt와 Instruction, System Prompt, Structured Output, JSON, API의 개념을 알아보고 LLM의 결과가 실제 UI와 서비스 기능으로 연결되는 과정을 정리합니다."
 date: 2026-11-30
 publishedAt: "2026-11-30T09:22:00+09:00"
