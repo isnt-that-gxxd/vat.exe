@@ -23,8 +23,18 @@ export async function getStaticPaths() {
 const { category, posts } = Astro.props;
 const description = `${category} 카테고리의 공개 게시글 ${posts.length}개를 확인하세요.`;
 const categoryUrl = withBase(`/category/${categorySlugs[category]}`);
-const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) =>
-	a.localeCompare(b, 'ko'),
+const visibleTagLimit = 5;
+const tagsByKey = new Map<string, { name: string; count: number }>();
+for (const post of posts) {
+	for (const name of post.data.tags) {
+		const key = normalizeTagKey(name);
+		const tag = tagsByKey.get(key) ?? { name, count: 0 };
+		tag.count += 1;
+		tagsByKey.set(key, tag);
+	}
+}
+const tags = [...tagsByKey.values()].sort(
+	(a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ko'),
 );
 ---
 
@@ -49,15 +59,20 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) =
 					<h2>Tags</h2>
 					<nav class="tag-links" aria-label="태그 필터">
 						<a href={categoryUrl} data-tag-filter="">전체</a>
-						{tags.map((tag) => (
+						{tags.map(({ name }, index) => (
 							<a
-								href={`${categoryUrl}?tag=${encodeURIComponent(tag)}`}
-								data-tag-filter={tag}
+								href={`${categoryUrl}?tag=${encodeURIComponent(name)}`}
+								data-tag-filter={name}
+								data-extra-tag={index >= visibleTagLimit ? '' : undefined}
+								hidden={index >= visibleTagLimit}
 							>
-								# {tag}
+								# {name}
 							</a>
 						))}
 					</nav>
+					{tags.length > visibleTagLimit && (
+						<button class="tag-toggle" type="button" data-tag-toggle aria-expanded="false" hidden />
+					)}
 				</aside>
 			)
 		}
@@ -108,6 +123,22 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) =
 			}
 		}
 
+		const toggle = categoryPage.querySelector<HTMLButtonElement>('[data-tag-toggle]');
+		if (toggle) {
+			const extraLinks = tagLinks.filter((link) => link.hasAttribute('data-extra-tag'));
+			const collapsedCount = extraLinks.filter((link) => link !== activeLink).length;
+			const updateTags = (expanded: boolean) => {
+				for (const link of extraLinks) {
+					link.hidden = !expanded && link !== activeLink;
+				}
+				toggle.setAttribute('aria-expanded', String(expanded));
+				toggle.textContent = expanded ? '접기' : `태그 더 보기 (${collapsedCount}개)`;
+			};
+			updateTags(false);
+			toggle.hidden = collapsedCount === 0;
+			toggle.addEventListener('click', () => updateTags(toggle.getAttribute('aria-expanded') === 'false'));
+		}
+
 		const displayTag = activeLink?.dataset.tagFilter ?? requestedTag.trim();
 		status.textContent = requestedKey
 			? `#${displayTag} 태그가 포함된 게시글 ${visibleCount}개`
@@ -122,6 +153,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) =
 		display: grid;
 		width: min(100% - 48px, 1180px);
 		grid-template-columns: 170px minmax(0, 820px);
+		grid-template-rows: min-content 1fr;
 		grid-template-areas:
 			'tags heading'
 			'tags results';
@@ -163,33 +195,44 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) =
 
 	.tag-links {
 		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
+		flex-wrap: wrap;
+		gap: 0.35rem;
 	}
 
 	.tag-links a,
-	.tag-links a:visited {
-		padding: 0.5rem 0.65rem;
-		border-radius: 0.4rem;
+	.tag-toggle {
+		max-width: 100%;
+		padding: 0.25rem 0.6rem;
+		border: 1px solid var(--color-border);
+		border-radius: 999px;
+		background: var(--color-surface);
 		color: var(--color-secondary-text);
-		font-size: 0.86rem;
+		font: inherit;
+		font-size: 0.82rem;
 		line-height: 1.4;
+		overflow-wrap: anywhere;
 		text-decoration: none;
 	}
 
-	.tag-links a:hover {
-		background: var(--color-surface);
+	.tag-toggle {
+		margin-top: 0.5rem;
+		cursor: pointer;
+	}
+
+	.tag-links a:hover,
+	.tag-toggle:hover {
 		color: var(--color-accent-hover);
 	}
 
-	.tag-links a.active,
-	.tag-links a.active:visited {
-		background: var(--color-subtle-surface);
-		color: var(--color-primary-text);
+	.tag-links a.active {
+		border-color: var(--color-accent-hover);
+		background: var(--color-accent-hover);
+		color: #fff;
 		font-weight: 600;
 	}
 
-	.tag-links a:focus-visible {
+	.tag-links a:focus-visible,
+	.tag-toggle:focus-visible {
 		outline: 2px solid var(--color-accent);
 		outline-offset: 2px;
 	}
@@ -237,28 +280,12 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) =
 		}
 
 		.tag-sidebar {
-			overflow: hidden;
 			margin-top: 1.15rem;
 			padding-top: 0;
 		}
 
 		.tag-sidebar h2 {
 			margin-bottom: 0.5rem;
-		}
-
-		.tag-links {
-			flex-direction: row;
-			gap: 0.4rem;
-			overflow-x: auto;
-			overscroll-behavior-x: contain;
-			padding: 0.1rem 0.1rem 0.45rem;
-			scrollbar-width: thin;
-		}
-
-		.tag-links a,
-		.tag-links a:visited {
-			flex: none;
-			white-space: nowrap;
 		}
 
 		.category-results {
