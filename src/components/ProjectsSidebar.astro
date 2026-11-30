@@ -1,0 +1,17 @@
+---
+import DocumentSidebar from './DocumentSidebar.astro';
+import { getPublishedProjects, projectPath } from '../lib/projects';
+import { withBase } from '../lib/urls';
+
+interface Props { projectId?: string }
+const { projectId } = Astro.props;
+const projects = await getPublishedProjects();
+---
+<DocumentSidebar label="프로젝트 탐색">
+	<nav class="document-links" aria-label="프로젝트">
+		<a class="document-link" href={withBase('/projects/')} aria-current={!projectId ? 'page' : undefined}>All Projects</a>
+		{projects.map(({ id, data }) => (
+			<a class="document-link" href={withBase(projectPath(id))} aria-current={projectId === id ? 'page' : undefined}>{data.title}</a>
+		))}
+	</nav>
+</DocumentSidebar>

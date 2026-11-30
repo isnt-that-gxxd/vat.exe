@@ -1,0 +1,50 @@
+---
+interface Props {
+	headings: { depth: number; slug: string; text: string }[];
+}
+const headings = Astro.props.headings.filter(({ depth }) => depth === 2);
+---
+{headings.length > 0 && (
+	<aside class="toc-sidebar document-toc" aria-label="이 페이지 목차" data-filter-toc>
+		<nav aria-label="목차">
+			<p>이 페이지에서</p>
+			{headings.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}
+		</nav>
+	</aside>
+)}
+
+<style>
+	nav {
+		position: sticky;
+		top: calc(var(--site-header-height, 64px) + 1.5rem);
+		max-height: calc(100dvh - var(--site-header-height, 64px) - 3rem);
+		overflow: auto;
+		padding: 0.35rem 0 0.35rem 0.9rem;
+		border-left: 1px solid var(--color-border);
+	}
+	p {
+		margin: 0 0 0.65rem;
+		color: var(--color-secondary-text);
+		font-size: 0.75rem;
+		font-weight: 650;
+	}
+	a {
+		display: block;
+		padding: 0.35rem 0;
+		color: var(--color-secondary-text);
+		font-size: 0.78rem;
+		line-height: 1.45;
+		overflow-wrap: anywhere;
+		text-decoration: none;
+	}
+	a:hover { color: var(--color-accent-hover); }
+	@media (max-width: 1023px) {
+		nav {
+			position: static;
+			max-height: none;
+			padding: 1rem 0 0;
+			border-left: 0;
+			border-top: 1px solid var(--color-border);
+		}
+	}
+</style>

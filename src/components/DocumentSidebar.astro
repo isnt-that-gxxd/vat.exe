@@ -1,0 +1,85 @@
+---
+interface Props {
+	label: string;
+}
+const { label } = Astro.props;
+---
+<aside class="topic-sidebar document-sidebar" aria-label={label}>
+	<button type="button" data-document-toggle aria-expanded="false" aria-controls="document-navigation">
+		{label} <span aria-hidden="true">⌄</span>
+	</button>
+	<div id="document-navigation" class="document-navigation">
+		<slot />
+	</div>
+</aside>
+
+<script>
+	const toggle = document.querySelector<HTMLButtonElement>('[data-document-toggle]');
+	if (toggle) {
+		const restore = () => toggle.setAttribute('aria-expanded', String(history.state?.documentSidebarOpen === true));
+		toggle.addEventListener('click', () => {
+			const documentSidebarOpen = toggle.getAttribute('aria-expanded') !== 'true';
+			history.replaceState({ ...history.state, documentSidebarOpen }, '');
+			restore();
+		});
+		window.addEventListener('popstate', restore);
+		restore();
+	}
+</script>
+
+<style>
+	.document-sidebar { min-width: 0; }
+	button { display: none; }
+	.document-navigation {
+		position: sticky;
+		top: calc(var(--site-header-height, 64px) + 1rem);
+		max-height: calc(100dvh - var(--site-header-height, 64px) - 2rem);
+		overflow: auto;
+		padding: 0.3rem 0.65rem 0.3rem 0.2rem;
+		scrollbar-width: thin;
+	}
+	.document-navigation :global(.document-links) {
+		display: grid;
+		gap: 0.2rem;
+	}
+	.document-navigation :global(.document-link) {
+		display: block;
+		padding: 0.45rem 0.55rem;
+		border-radius: 0.4rem;
+		color: var(--color-secondary-text);
+		font-size: 0.85rem;
+		line-height: 1.45;
+		text-decoration: none;
+		overflow-wrap: anywhere;
+	}
+	.document-navigation :global(.document-link:hover),
+	.document-navigation :global(.document-link[aria-current]) {
+		background: var(--color-subtle-surface);
+		color: var(--color-accent-hover);
+	}
+	.document-navigation :global(.document-link[aria-current]) {
+		font-weight: 650;
+	}
+	@media (max-width: 1023px) {
+		button {
+			display: flex;
+			width: 100%;
+			min-height: 44px;
+			align-items: center;
+			justify-content: space-between;
+			padding: 0.55rem;
+			border: 1px solid var(--color-border);
+			border-radius: 0.4rem;
+			background: var(--color-surface);
+			color: inherit;
+			font: inherit;
+			cursor: pointer;
+		}
+		.document-navigation {
+			position: static;
+			max-height: min(60dvh, 32rem);
+			padding-top: 0.65rem;
+		}
+		button[aria-expanded='false'] + .document-navigation { display: none; }
+	}
+</style>

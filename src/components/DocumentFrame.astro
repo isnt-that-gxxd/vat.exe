@@ -1,0 +1,52 @@
+---
+interface Props {
+	floatingNavigation?: boolean;
+}
+const { floatingNavigation } = Astro.props;
+---
+<div class:list={['reading-layout', { 'has-post-navigation': floatingNavigation, 'has-toc': Astro.slots.has('toc') }]}>
+	<slot name="sidebar" />
+	<slot />
+	<slot name="toc" />
+</div>
+
+<style is:global>
+	.reading-layout {
+		display: grid;
+		width: min(100% - 64px, 1480px);
+		grid-template-columns: minmax(0, 230px) minmax(0, 820px);
+		grid-template-areas: 'topics article';
+		justify-content: start;
+		gap: clamp(24px, 3vw, 48px);
+		margin: 0 auto;
+		padding: 38px 0 96px;
+	}
+
+	.reading-layout.has-toc {
+		grid-template-columns: minmax(0, 230px) minmax(0, 820px) minmax(0, 184px);
+		grid-template-areas: 'topics article toc';
+	}
+
+	.reading-layout.has-post-navigation {
+		padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+	}
+
+	.reading-layout > .article-column {
+		grid-area: article;
+		min-width: 0;
+	}
+	.reading-layout > .topic-sidebar { grid-area: topics; }
+	.reading-layout > .toc-sidebar { grid-area: toc; }
+
+	@media (max-width: 1023px) {
+		.reading-layout,
+		.reading-layout.has-toc {
+			width: min(100% - 36px, 820px);
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: 'topics' 'article';
+			gap: 1.4rem;
+			padding-top: 1.5rem;
+		}
+		.reading-layout.has-toc { grid-template-areas: 'topics' 'article' 'toc'; }
+	}
+</style>

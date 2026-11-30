@@ -1,22 +1,53 @@
 ---
+import DocumentFrame from '../../components/DocumentFrame.astro';
+import KnowledgeSidebar from '../../components/KnowledgeSidebar.astro';
+import PostList from '../../components/PostList.astro';
 import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
 import { categoryNames, categoryPath } from '../../lib/categories';
-import { getPublishedPosts } from '../../lib/posts';
+import { getPublishedPosts, sortPostsByDate } from '../../lib/posts';
 import { withBase } from '../../lib/urls';
 import '../../styles/collection-page.css';
 
-const posts = await getPublishedPosts();
+const description = 'AI, 코딩, 디자인에 관한 학습과 개발 기록';
+const posts = sortPostsByDate(await getPublishedPosts());
 ---
-<DocumentationLayout title="Knowledge | 통 속의 뇌" description="AI, 코딩, 디자인에 관한 학습과 개발 기록">
-	<main id="main-content" class="collection-page">
-		<h1>Knowledge</h1>
-		<nav aria-label="Knowledge 카테고리">
-			{categoryNames.map((category) => (
-				<section class="collection-item">
-					<h2><a href={withBase(categoryPath(category))}>{category}</a></h2>
-					<p>{posts.filter((post) => post.data.category === category).length}개 게시글</p>
-				</section>
-			))}
-		</nav>
-	</main>
+<DocumentationLayout title="Knowledge | 통 속의 뇌" description={description}>
+	<DocumentFrame>
+		<KnowledgeSidebar slot="sidebar" overview />
+		<main id="main-content" class="article-column collection-page">
+			<h1>Knowledge</h1>
+			<p>{description}</p>
+			<div class="category-cards">
+				{categoryNames.map((category) => (
+					<a href={withBase(categoryPath(category))}>
+						<strong>{category}</strong>
+						<span>{posts.filter((post) => post.data.category === category).length}개 게시글</span>
+					</a>
+				))}
+			</div>
+			<h2>최근 게시글</h2>
+			<PostList posts={posts.slice(0, 3)} />
+		</main>
+	</DocumentFrame>
 </DocumentationLayout>
+
+<style>
+	.category-cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+		gap: 0.75rem;
+		margin: 1.75rem 0 2rem;
+	}
+	.category-cards a {
+		display: grid;
+		gap: 0.4rem;
+		padding: 1rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.65rem;
+		background: var(--color-surface);
+		color: var(--color-primary-text);
+		text-decoration: none;
+	}
+	.category-cards a:hover { border-color: var(--color-accent); }
+	.category-cards span { color: var(--color-secondary-text); font-size: 0.85rem; }
+</style>

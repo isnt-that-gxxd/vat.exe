@@ -2,7 +2,10 @@
 import { Code } from 'astro:components';
 import PostFloatingNavigation from './PostFloatingNavigation.astro';
 import DocumentationLayout from '../layouts/DocumentationLayout.astro';
-import { categoryNames, categoryPath, type CategoryName } from '../lib/categories';
+import DocumentFrame from './DocumentFrame.astro';
+import DocumentToc from './DocumentToc.astro';
+import KnowledgeSidebar from './KnowledgeSidebar.astro';
+import { categoryPath, type CategoryName } from '../lib/categories';
 import { withBase } from '../lib/urls';
 
 interface Heading {
@@ -26,6 +29,8 @@ interface Props {
 	dateModifiedIso?: string;
 	noindex?: boolean;
 	headings?: Heading[];
+	postId?: string;
+	categoryLanding?: boolean;
 	previous?: PostLink;
 	next?: PostLink;
 }
@@ -40,6 +45,8 @@ const {
 	dateModifiedIso,
 	noindex: noindexProp,
 	headings = [],
+	postId,
+	categoryLanding = false,
 	previous,
 	next,
 } = Astro.props;
@@ -47,14 +54,14 @@ const isPost = title !== undefined;
 const hasMarkdownH1 = headings.some((heading) => heading.depth === 1);
 const noindex = noindexProp ?? !isPost;
 const articleMetadata =
-	isPost && title && dateIso
+	isPost && !categoryLanding && title && dateIso
 		? {
 				headline: title,
 				datePublished: dateIso,
 				dateModified: dateModifiedIso,
 			}
 		: undefined;
-const hasTableOfContents = !isPost || headings.some((heading) => heading.depth > 1);
+const hasTableOfContents = !isPost || headings.some(({ depth }) => depth === 2);
 const tagCategoryPath = category ? withBase(categoryPath(category)) : '';
 
 const requestExample = `type User = {
@@ -141,27 +148,15 @@ const retryExample = `async function withRetry<T>(
 	activeCategory={isPost ? category : undefined}
 	noindex={noindex}
 	articleMetadata={articleMetadata}
+	floatingNavigation={isPost}
 >
-	<div class:list={['reading-layout', { 'has-post-navigation': isPost }]}>
-		<aside class="topic-sidebar" aria-label="문서 주제 탐색">
-			<details class="topic-menu">
-				<summary>{isPost ? '카테고리' : '주제 탐색'} <span aria-hidden="true">⌄</span></summary>
-				{
-					isPost ? (
-						<nav class="topic-links" aria-label="카테고리">
-							<p class="nav-caption">카테고리</p>
-						{categoryNames.map((name) => (
-							<a
-								href={withBase(categoryPath(name))}
-								class:list={{ selected: category === name }}
-								aria-current={category === name ? 'location' : undefined}
-							>
-								{name}
-							</a>
-						))}
-						</nav>
-					) : (
-						<nav class="topic-links" aria-label="문서 주제">
+	<DocumentFrame floatingNavigation={isPost}>
+		{isPost && <KnowledgeSidebar slot="sidebar" category={category} postId={postId} />}
+		{!isPost && (
+			<aside slot="sidebar" class="topic-sidebar" aria-label="문서 주제 탐색">
+				<details class="topic-menu">
+					<summary>주제 탐색 <span aria-hidden="true">⌄</span></summary>
+					<nav class="topic-links" aria-label="문서 주제">
 							<p class="nav-caption">개발 가이드</p>
 							<a href="#overview">시작하기</a>
 							<a href="#execution-model">실행 모델</a>
@@ -171,12 +166,13 @@ const retryExample = `async function withRetry<T>(
 							<p class="nav-caption second-caption">참고 자료</p>
 							<a href="#checklist">설계 체크리스트</a>
 						</nav>
-					)
-				}
-			</details>
-		</aside>
+				</details>
+			</aside>
+		)}
 
 		<main id="main-content" class="article-column">
+			{isPost && <p data-filter-empty hidden>선택한 태그가 포함된 게시글이 없습니다.</p>}
+			<div data-filter-document>
 			<nav class="breadcrumbs" aria-label="현재 위치">
 				<a href={withBase('/')}>통 속의 뇌</a>
 				<span aria-hidden="true">/</span>
@@ -421,27 +417,15 @@ const retryExample = `async function withRetry<T>(
 					)}
 				</div>
 			</article>
+			</div>
 		</main>
 
-		{
-			hasTableOfContents && (
-				<aside class="toc-sidebar" aria-label="이 페이지 목차">
-					<nav class="toc-menu" aria-label="목차">
-						<p class="toc-title">이 페이지에서</p>
-						{isPost ? (
-							headings
-								.filter((heading) => heading.depth > 1)
-								.map((heading) => (
-									<a
-										class:list={{ 'toc-subitem': heading.depth > 2 }}
-										href={`#${heading.slug}`}
-									>
-										{heading.text}
-									</a>
-								))
-						) : (
-							<>
-								<a href="#overview">이 글에서 다루는 내용</a>
+		{isPost && hasTableOfContents && <DocumentToc slot="toc" headings={headings} />}
+		{!isPost && (
+			<aside slot="toc" class="toc-sidebar" aria-label="이 페이지 목차">
+				<nav class="toc-menu" aria-label="목차">
+					<p class="toc-title">이 페이지에서</p>
+					<a href="#overview">이 글에서 다루는 내용</a>
 								<a href="#execution-model">실행 모델 이해하기</a>
 								<a class="toc-subitem" href="#event-loop">이벤트 루프와 완료 순서</a>
 								<a href="#async-boundaries">안전한 비동기 경계 만들기</a>
@@ -450,13 +434,10 @@ const retryExample = `async function withRetry<T>(
 								<a href="#testing">실패 경로 테스트</a>
 								<a class="toc-subitem" href="#deterministic-tests">결정적 테스트</a>
 								<a href="#operations">운영 환경에서 확인할 것</a>
-							</>
-						)}
-					</nav>
-				</aside>
-			)
-		}
-	</div>
+				</nav>
+			</aside>
+		)}
+	</DocumentFrame>
 
 	<script>
 		document.querySelectorAll<HTMLTableElement>('.article-body table').forEach((table) => {
@@ -547,25 +528,10 @@ const retryExample = `async function withRetry<T>(
 			});
 		});
 	</script>
-	{isPost && <PostFloatingNavigation previous={previous} next={next} />}
+	{isPost && <div data-filter-document><PostFloatingNavigation previous={previous} next={next} /></div>}
 </DocumentationLayout>
 
 <style is:global>
-	.reading-layout {
-		display: grid;
-		width: min(100% - 64px, 1480px);
-		grid-template-columns: 196px minmax(0, 740px) 184px;
-		grid-template-areas: 'topics article toc';
-		justify-content: space-between;
-		gap: 40px;
-		margin: 0 auto;
-		padding: 38px 0 96px;
-	}
-
-	.reading-layout.has-post-navigation {
-		padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
-	}
-
 	.topic-sidebar {
 		grid-area: topics;
 	}
@@ -804,7 +770,7 @@ const retryExample = `async function withRetry<T>(
 		font-weight: 620;
 		letter-spacing: -0.04em;
 		line-height: 1.4;
-		scroll-margin-top: 6rem;
+		scroll-margin-top: 0.5rem;
 	}
 
 	.article-body > h2 {
@@ -818,7 +784,7 @@ const retryExample = `async function withRetry<T>(
 		font-weight: 620;
 		letter-spacing: -0.025em;
 		line-height: 1.5;
-		scroll-margin-top: 6rem;
+		scroll-margin-top: 0.5rem;
 	}
 
 	.article-body p {
@@ -1116,26 +1082,7 @@ const retryExample = `async function withRetry<T>(
 		color: var(--color-accent-hover);
 	}
 
-	@media (min-width: 1024px) and (max-width: 1263px) {
-		.reading-layout {
-			grid-template-columns: 160px minmax(0, 1fr) 160px;
-			justify-content: center;
-			gap: 24px;
-		}
-	}
-
 	@media (max-width: 1023px) {
-		.reading-layout {
-			width: min(100% - 40px, 740px);
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-areas:
-				'article'
-				'topics'
-				'toc';
-			gap: 1.6rem;
-			padding-top: 1.5rem;
-		}
-
 		.topic-menu {
 			position: static;
 			border-top: 1px solid var(--color-border);
@@ -1203,10 +1150,6 @@ const retryExample = `async function withRetry<T>(
 	}
 
 	@media (max-width: 520px) {
-		.reading-layout {
-			width: calc(100% - 36px);
-		}
-
 		.breadcrumbs {
 			margin-bottom: 1.5rem;
 			font-size: 0.72rem;

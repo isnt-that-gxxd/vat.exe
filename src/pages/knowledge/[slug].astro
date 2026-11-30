@@ -1,316 +1,36 @@
 ---
+import DocumentFrame from '../../components/DocumentFrame.astro';
+import KnowledgeArticle from '../../components/KnowledgeArticle.astro';
+import KnowledgeSidebar from '../../components/KnowledgeSidebar.astro';
 import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
-import PostList from '../../components/PostList.astro';
-import { categoryNames, categoryPath, categorySlugs } from '../../lib/categories';
-import { getPublishedPosts, sortPostsByDate } from '../../lib/posts';
-import { normalizeTagKey } from '../../lib/tags';
-import { withBase } from '../../lib/urls';
+import { categoryNames, categorySlugs } from '../../lib/categories';
+import { getPublishedPosts, getPostsWithNeighbors, sortPostsByDate } from '../../lib/posts';
+import '../../styles/collection-page.css';
 
 export async function getStaticPaths() {
-	const publishedPosts = await getPublishedPosts();
-
-	return categoryNames.map((category) => ({
-		params: { slug: categorySlugs[category] },
-		props: {
-			category,
-			posts: sortPostsByDate(
-				publishedPosts.filter((post) => post.data.category === category),
-			),
-		},
-	}));
-}
-
-const { category, posts } = Astro.props;
-const description = `${category} 카테고리의 공개 게시글 ${posts.length}개를 확인하세요.`;
-const categoryUrl = withBase(categoryPath(category));
-const visibleTagLimit = 5;
-const tagsByKey = new Map<string, { name: string; count: number }>();
-for (const post of posts) {
-	for (const name of post.data.tags) {
-		const key = normalizeTagKey(name);
-		const tag = tagsByKey.get(key) ?? { name, count: 0 };
-		tag.count += 1;
-		tagsByKey.set(key, tag);
-	}
-}
-const tags = [...tagsByKey.values()].sort(
-	(a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ko'),
-);
----
-
-<DocumentationLayout
-	title={`${category} 게시글 | 통 속의 뇌`}
-	description={description}
-	activeCategory={category}
->
-	<main
-		id="main-content"
-		class:list={['category-page', { 'has-tags': tags.length > 0 }]}
-		data-category-filter
-	>
-		<header class="category-header">
-			<p class="eyebrow"><a href={withBase('/knowledge/')}>Knowledge</a></p>
-			<h1>{category}</h1>
-			<p class="category-description">{posts.length}개 게시글</p>
-		</header>
-		{
-			tags.length > 0 && (
-				<aside class="tag-sidebar">
-					<h2>Tags</h2>
-					<nav class="tag-links" aria-label="태그 필터">
-						<a href={categoryUrl} data-tag-filter="">전체</a>
-						{tags.map(({ name }, index) => (
-							<a
-								href={`${categoryUrl}?tag=${encodeURIComponent(name)}`}
-								data-tag-filter={name}
-								data-extra-tag={index >= visibleTagLimit ? '' : undefined}
-								hidden={index >= visibleTagLimit}
-							>
-								# {name}
-							</a>
-						))}
-					</nav>
-					{tags.length > visibleTagLimit && (
-						<button class="tag-toggle" type="button" data-tag-toggle aria-expanded="false" hidden />
-					)}
-				</aside>
-			)
-		}
-		<div class="category-results">
-			<p class="filter-status" data-filter-status role="status" aria-live="polite" hidden />
-			<PostList
-				posts={posts}
-				emptyMessage={`${category} 카테고리에 게시된 글이 없습니다.`}
-			/>
-		</div>
-	</main>
-</DocumentationLayout>
-
-<script>
-	import { normalizeTagKey } from '../../lib/tags';
-
-	const categoryPage = document.querySelector<HTMLElement>('[data-category-filter]');
-	const tagLinks = Array.from(
-		categoryPage?.querySelectorAll<HTMLAnchorElement>('[data-tag-filter]') ?? [],
-	);
-	const status = categoryPage?.querySelector<HTMLElement>('[data-filter-status]');
-
-	if (categoryPage && tagLinks.length > 0 && status) {
-		const posts = Array.from(categoryPage.querySelectorAll<HTMLElement>('[data-post-tags]'));
-		const emptyState = categoryPage.querySelector<HTMLElement>('[data-filter-empty]');
-		const toggle = categoryPage.querySelector<HTMLButtonElement>('[data-tag-toggle]');
-		const extraLinks = tagLinks.filter((link) => link.hasAttribute('data-extra-tag'));
-		let activeLink: HTMLAnchorElement | undefined;
-		let expanded = false;
-
-		function updateTags() {
-			for (const link of extraLinks) {
-				link.hidden = !expanded && link !== activeLink;
-			}
-			if (toggle) {
-				const collapsedCount = extraLinks.filter((link) => link !== activeLink).length;
-				toggle.setAttribute('aria-expanded', String(expanded));
-				toggle.textContent = expanded ? '접기' : `태그 더 보기 (${collapsedCount}개)`;
-				toggle.hidden = !expanded && collapsedCount === 0;
-			}
-		}
-
-		const applyFilter = () => {
-			const requestedTag = new URLSearchParams(window.location.search).get('tag') ?? '';
-			const requestedKey = normalizeTagKey(requestedTag);
-			let visibleCount = 0;
-
-			for (const post of posts) {
-				const tags = JSON.parse(post.dataset.postTags ?? '[]') as string[];
-				const visible = !requestedKey || tags.includes(requestedKey);
-				post.hidden = !visible;
-				if (visible) visibleCount += 1;
-			}
-
-			activeLink = tagLinks.find(
-				(link) => normalizeTagKey(link.dataset.tagFilter ?? '') === requestedKey,
-			);
-			for (const link of tagLinks) {
-				link.classList.toggle('active', link === activeLink);
-				if (link === activeLink) link.setAttribute('aria-current', 'page');
-				else link.removeAttribute('aria-current');
-			}
-
-			const displayTag = activeLink?.dataset.tagFilter ?? requestedTag.trim();
-			status.textContent = requestedKey
-				? `#${displayTag} 태그가 포함된 게시글 ${visibleCount}개`
-				: `전체 ${visibleCount}개 게시글`;
-			status.hidden = false;
-			if (emptyState) emptyState.hidden = visibleCount > 0 || !requestedKey;
-			updateTags();
+	const posts = sortPostsByDate(await getPublishedPosts());
+	const entries = new Map(getPostsWithNeighbors(posts).map((entry) => [entry.post.id, entry]));
+	return categoryNames.map((category) => {
+		const latest = posts.find((post) => post.data.category === category);
+		return {
+			params: { slug: categorySlugs[category] },
+			props: { category, entry: latest ? entries.get(latest.id) : undefined },
 		};
+	});
+}
 
-		for (const link of tagLinks) {
-			link.addEventListener('click', (event) => {
-				if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
-					event.ctrlKey || event.shiftKey || event.altKey) return;
-
-				event.preventDefault();
-				if (link.href !== window.location.href) history.pushState(null, '', link.href);
-				applyFilter();
-			});
-		}
-
-		toggle?.addEventListener('click', () => {
-			expanded = !expanded;
-			updateTags();
-		});
-		window.addEventListener('popstate', applyFilter);
-		applyFilter();
-	}
-</script>
-
-<style>
-	.category-page {
-		display: grid;
-		width: min(100% - 48px, 1180px);
-		grid-template-columns: 170px minmax(0, 820px);
-		grid-template-rows: min-content 1fr;
-		grid-template-areas:
-			'tags heading'
-			'tags results';
-		justify-content: center;
-		column-gap: 40px;
-		margin: 0 auto;
-		padding: 58px 0 100px;
-	}
-
-	.category-page:not(.has-tags) {
-		grid-template-columns: minmax(0, 820px);
-		grid-template-areas:
-			'heading'
-			'results';
-	}
-
-	.category-header {
-		grid-area: heading;
-		min-width: 0;
-		padding-bottom: 2rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.tag-sidebar {
-		grid-area: tags;
-		align-self: start;
-		min-width: 0;
-		padding-top: 0.3rem;
-	}
-
-	.tag-sidebar h2 {
-		margin: 0 0 0.75rem;
-		color: var(--color-secondary-text);
-		font-size: 0.72rem;
-		font-weight: 650;
-		letter-spacing: 0.075em;
-		text-transform: uppercase;
-	}
-
-	.tag-links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-	}
-
-	.tag-links a,
-	.tag-toggle {
-		max-width: 100%;
-		padding: 0.25rem 0.6rem;
-		border: 1px solid var(--color-border);
-		border-radius: 999px;
-		background: var(--color-surface);
-		color: var(--color-secondary-text);
-		font: inherit;
-		font-size: 0.82rem;
-		line-height: 1.4;
-		overflow-wrap: anywhere;
-		text-decoration: none;
-	}
-
-	.tag-toggle {
-		margin-top: 0.5rem;
-		cursor: pointer;
-	}
-
-	.tag-links a:hover,
-	.tag-toggle:hover {
-		color: var(--color-accent-hover);
-	}
-
-	.tag-links a.active {
-		border-color: var(--color-accent-hover);
-		background: var(--color-accent-hover);
-		color: #fff;
-		font-weight: 600;
-	}
-
-	.tag-links a:focus-visible,
-	.tag-toggle:focus-visible {
-		outline: 2px solid var(--color-accent);
-		outline-offset: 2px;
-	}
-
-	.category-results {
-		grid-area: results;
-		min-width: 0;
-	}
-
-	.filter-status {
-		margin: 0.9rem 0 0;
-		color: var(--color-secondary-text);
-		font-size: 0.82rem;
-	}
-
-	.eyebrow a {
-		color: inherit;
-	}
-
-	.eyebrow {
-		margin: 0 0 0.75rem;
-		color: var(--color-secondary-text);
-		font-size: 0.82rem;
-		font-weight: 600;
-	}
-
-	h1 {
-		margin: 0;
-		color: var(--color-primary-text);
-		font-size: clamp(2rem, 5vw, 2.5rem);
-		font-weight: 650;
-		letter-spacing: -0.055em;
-		line-height: 1.25;
-	}
-
-	.category-description {
-		margin: 0.9rem 0 0;
-		color: var(--color-secondary-text);
-		font-size: 1rem;
-		line-height: 1.7;
-	}
-
-	@media (max-width: 767px) {
-		.category-page {
-			display: flex;
-			width: calc(100% - 36px);
-			flex-direction: column;
-			padding-top: 40px;
-		}
-
-		.tag-sidebar {
-			margin-top: 1.15rem;
-			padding-top: 0;
-		}
-
-		.tag-sidebar h2 {
-			margin-bottom: 0.5rem;
-		}
-
-		.category-results {
-			margin-top: 0;
-		}
-	}
-</style>
+const { category, entry } = Astro.props;
+---
+{entry ? (
+	<KnowledgeArticle {...entry} categoryLanding />
+) : (
+	<DocumentationLayout title={`${category} 게시글 | 통 속의 뇌`} description={`${category} 카테고리의 게시글`} activeCategory={category}>
+		<DocumentFrame>
+			<KnowledgeSidebar slot="sidebar" category={category} />
+			<main id="main-content" class="article-column collection-page">
+				<h1>{category}</h1>
+				<p>이 카테고리에 공개된 게시글이 없습니다.</p>
+			</main>
+		</DocumentFrame>
+	</DocumentationLayout>
+)}

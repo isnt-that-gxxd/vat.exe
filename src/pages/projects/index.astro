@@ -1,24 +1,79 @@
 ---
 import { Image } from 'astro:assets';
+import DocumentFrame from '../../components/DocumentFrame.astro';
+import ProjectsSidebar from '../../components/ProjectsSidebar.astro';
 import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
 import { getPublishedProjects, projectPath } from '../../lib/projects';
 import { withBase } from '../../lib/urls';
 import '../../styles/collection-page.css';
 
 const projects = await getPublishedProjects();
+const featured = projects.filter(({ data }) => data.featured).slice(0, 3);
+const remaining = projects.filter((project) => !featured.includes(project));
 ---
 <DocumentationLayout title="Projects | 통 속의 뇌" description="직접 제작하고 공개한 프로젝트">
-	<main id="main-content" class="collection-page">
-		<h1>Projects</h1>
-		{projects.length === 0 && <p>공개된 프로젝트가 없습니다.</p>}
-		{projects.map(({ id, data }) => (
-			<article class="collection-item">
-				{data.coverImage && <Image src={data.coverImage} alt={data.title} />}
-				<h2><a href={withBase(projectPath(id))}>{data.title}</a></h2>
-				<p>{data.description}</p>
-				<p>{data.techStack.join(' · ')}</p>
-				<a href={data.links.site}>서비스 방문</a>
-			</article>
-		))}
-	</main>
+	<DocumentFrame>
+		<ProjectsSidebar slot="sidebar" />
+		<main id="main-content" class="article-column collection-page gallery">
+			<h1>All Projects</h1>
+			{projects.length === 0 && <p>공개된 프로젝트가 없습니다.</p>}
+			{featured.length > 0 && (
+				<div class="project-grid featured-projects">
+					{featured.map(({ id, data }) => (
+						<a class="project-card featured-card" href={withBase(projectPath(id))}>
+							<h2>{data.title}</h2>
+							<p>{data.description}</p>
+						</a>
+					))}
+				</div>
+			)}
+			{remaining.length > 0 && (
+				<div class="project-grid">
+					{remaining.map(({ id, data }) => (
+						<a class="project-card" href={withBase(projectPath(id))}>
+							{data.coverImage && <Image src={data.coverImage} alt="" />}
+							<h2>{data.title}</h2>
+							<p>{data.description}</p>
+							<p class="project-tech">{data.techStack.join(' · ')}</p>
+						</a>
+					))}
+				</div>
+			)}
+		</main>
+	</DocumentFrame>
 </DocumentationLayout>
+
+<style>
+	.project-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.9rem;
+		margin-top: 1.4rem;
+	}
+	.project-card {
+		display: block;
+		min-width: 0;
+		padding: 1rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.65rem;
+		color: var(--color-primary-text);
+		text-decoration: none;
+	}
+	.project-card:hover { border-color: var(--color-accent); }
+	.project-card h2 { margin: 0.25rem 0 0.5rem; }
+	.project-card p { margin: 0; color: var(--color-secondary-text); }
+	.project-card .project-tech { margin-top: 0.7rem; font-size: 0.8rem; }
+	.featured-card {
+		display: grid;
+		align-content: end;
+		min-height: 11rem;
+		padding: 1.25rem;
+		background: var(--color-subtle-surface);
+	}
+	@media (max-width: 767px) {
+		.project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+	@media (max-width: 480px) {
+		.project-grid { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>

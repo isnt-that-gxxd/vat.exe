@@ -1,6 +1,7 @@
 ---
 import Footer from '../components/Footer.astro';
-import type { CategoryName } from '../lib/categories';
+import KnowledgeDropdown from '../components/KnowledgeDropdown.astro';
+import { categoryNames, categoryPath, type CategoryName } from '../lib/categories';
 import { withBase } from '../lib/urls';
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 	description: string;
 	activeCategory?: CategoryName;
 	noindex?: boolean;
+	floatingNavigation?: boolean;
 	articleMetadata?: {
 		headline: string;
 		datePublished: string;
@@ -15,7 +17,7 @@ interface Props {
 	};
 }
 
-const { title, description, activeCategory, noindex = false, articleMetadata } = Astro.props;
+const { title, description, activeCategory, noindex = false, articleMetadata, floatingNavigation } = Astro.props;
 const site = import.meta.env.SITE;
 if (!site) {
 	throw new Error('Astro site must be configured to generate canonical URLs.');
@@ -48,11 +50,14 @@ const navItems = [
 	{ label: 'Knowledge', href: '/knowledge/', active: Boolean(activeCategory) || /^\/(knowledge|posts)(\/|$)/.test(pathname) },
 	{ label: 'Projects', href: '/projects/', active: /^\/projects(\/|$)/.test(pathname) },
 ] as const;
-const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
+const inKnowledge = navItems[1].active;
+const knowledgeOverview = pathname === '/knowledge/' || pathname === '/knowledge';
+const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname) ||
+	(/^\/knowledge\/[^/]+\/?$/.test(pathname) && Boolean(articleMetadata || floatingNavigation));
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class:list={{ 'with-knowledge-nav': inKnowledge }}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
@@ -94,11 +99,17 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 					<span>통 속의 뇌</span>
 				</a>
 				<nav class="top-nav" aria-label="주요 메뉴">
-					{navItems.map(({ label, href, active }) => (
-						<a class:current={active} href={withBase(href)} aria-current={active ? (pathname === href ? 'page' : 'location') : undefined}>
-							{label}
-						</a>
-					))}				</nav>
+					{navItems.map(({ label, href, active }) => {
+						const current = active ? (pathname === href ? 'page' : 'location') : undefined;
+						return label === 'Knowledge' ? (
+							<div class="knowledge-menu">
+								<a class:list={{ current: active }} href={withBase(href)} aria-current={current}>{label}</a>
+								<KnowledgeDropdown category={activeCategory} overview={knowledgeOverview} />
+							</div>
+						) : (
+							<a class:list={{ current: active }} href={withBase(href)} aria-current={current}>{label}</a>
+						);
+					})}				</nav>
 				<button
 					class="menu-toggle"
 					type="button"
@@ -112,6 +123,15 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 					</svg>
 				</button>
 			</div>
+			{inKnowledge && (
+				<nav class="knowledge-subnav" aria-label="Knowledge 카테고리">
+					{categoryNames.map((category) => (
+						<a href={withBase(categoryPath(category))} aria-current={activeCategory === category ? 'location' : undefined}>
+							{category}
+						</a>
+					))}
+				</nav>
+			)}
 		</header>
 		<div class="drawer-layer" data-drawer-layer hidden aria-hidden="true">
 			<div class="drawer-backdrop" data-drawer-backdrop></div>
@@ -133,11 +153,17 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 					</button>
 				</div>
 				<nav class="drawer-nav" aria-label="모바일 주요 메뉴">
-					{navItems.map(({ label, href, active }) => (
-						<a class:current={active} href={withBase(href)} aria-current={active ? (pathname === href ? 'page' : 'location') : undefined}>
-							{label}
-						</a>
-					))}				</nav>
+					{navItems.map(({ label, href, active }) => {
+						const current = active ? (pathname === href ? 'page' : 'location') : undefined;
+						return label === 'Knowledge' ? (
+							<div class="knowledge-menu">
+								<a class:list={{ current: active }} href={withBase(href)} aria-current={current}>{label}</a>
+								<KnowledgeDropdown category={activeCategory} overview={knowledgeOverview} />
+							</div>
+						) : (
+							<a class:list={{ current: active }} href={withBase(href)} aria-current={current}>{label}</a>
+						);
+					})}				</nav>
 			</aside>
 		</div>
 		<div class="site-content">
@@ -161,7 +187,7 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 				throw new Error('Mobile navigation elements are missing.');
 			}
 
-			const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+			const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"]), summary';
 			let savedScrollY = 0;
 			let closeTimer: number | undefined;
 			let bodyStyleSnapshot: {
@@ -271,6 +297,7 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 				if (drawerLayer.hidden) return;
 
 				if (event.key === 'Escape') {
+					if (document.activeElement?.closest('details[open][data-knowledge-dropdown]')) return;
 					event.preventDefault();
 					closeDrawer();
 					return;
@@ -278,7 +305,8 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 
 				if (event.key !== 'Tab') return;
 
-				const focusable = Array.from(drawer.querySelectorAll<HTMLElement>(focusableSelector));
+				const focusable = Array.from(drawer.querySelectorAll<HTMLElement>(focusableSelector))
+					.filter((element) => element.getClientRects().length > 0);
 				const first = focusable[0];
 				const last = focusable[focusable.length - 1];
 
@@ -326,7 +354,13 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 
 	:global(html) {
 		scroll-behavior: smooth;
-		scroll-padding-top: 6rem;
+		--primary-header-height: 64px;
+		--site-header-height: var(--primary-header-height);
+		scroll-padding-top: calc(var(--site-header-height) + 1rem);
+	}
+
+	:global(html.with-knowledge-nav) {
+		--site-header-height: calc(var(--primary-header-height) + 44px);
 	}
 
 	:global(body) {
@@ -370,7 +404,6 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 		position: sticky;
 		z-index: 10;
 		top: 0;
-		height: 64px;
 		border-bottom: 1px solid var(--color-border);
 		background: rgb(255 255 255 / 94%);
 		backdrop-filter: blur(12px);
@@ -380,7 +413,7 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 		display: grid;
 		width: min(100% - 64px, 1480px);
 		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-		height: 100%;
+		height: calc(var(--primary-header-height) - 1px);
 		align-items: center;
 		margin: 0 auto;
 	}
@@ -448,6 +481,58 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 		border-radius: 0.25rem;
 		outline: 2px solid var(--color-accent);
 		outline-offset: -3px;
+	}
+
+	.knowledge-menu {
+		display: flex;
+		height: 100%;
+		align-items: center;
+	}
+	.knowledge-subnav {
+		display: flex;
+		height: 44px;
+		align-items: stretch;
+		justify-content: center;
+		gap: clamp(0.7rem, 4vw, 1.9rem);
+		border-top: 1px solid var(--color-border);
+	}
+	.knowledge-subnav a {
+		display: inline-flex;
+		align-items: center;
+		padding: 0 0.3rem;
+		border-bottom: 2px solid transparent;
+		color: var(--color-secondary-text);
+		font-size: 0.84rem;
+		text-decoration: none;
+	}
+	.knowledge-subnav a:hover,
+	.knowledge-subnav a[aria-current] {
+		border-bottom-color: var(--color-accent);
+		color: var(--color-accent-hover);
+	}
+	.drawer-nav .knowledge-menu {
+		display: grid;
+		height: auto;
+		grid-template-columns: minmax(0, 1fr) 2.75rem;
+		align-items: start;
+	}
+	.drawer-nav .knowledge-menu :global(details) {
+		grid-column: 1 / -1;
+		grid-row: 1;
+		pointer-events: none;
+	}
+	.drawer-nav .knowledge-menu > a {
+		z-index: 1;
+		grid-column: 1;
+		grid-row: 1;
+	}
+	.drawer-nav .knowledge-menu :global(summary) {
+		height: 60px;
+		margin-left: auto;
+		pointer-events: auto;
+	}
+	.drawer-nav .knowledge-menu :global(.knowledge-options) {
+		pointer-events: auto;
 	}
 
 	.menu-toggle {
@@ -623,8 +708,8 @@ const hasFloatingNavigation = /^\/posts\/[^/]+\/?$/.test(pathname);
 	}
 
 	@media (max-width: 640px) {
-		.site-header {
-			height: 58px;
+		:global(html) {
+			--primary-header-height: 58px;
 		}
 	}
 

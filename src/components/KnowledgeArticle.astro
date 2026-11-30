@@ -1,0 +1,33 @@
+---
+import { render } from 'astro:content';
+import DocumentationArticle from './DocumentationArticle.astro';
+import { formatPostDate, type PostWithNeighbors } from '../lib/posts';
+
+interface Props extends PostWithNeighbors {
+	categoryLanding?: boolean;
+}
+const { post, previous, next, categoryLanding } = Astro.props;
+const { Content, headings } = await render(post);
+const dateIso = post.data.date.toISOString().slice(0, 10);
+const dateModifiedIso = post.data.updatedDate?.toISOString().slice(0, 10);
+const dateLabel = formatPostDate(post.data.date);
+---
+
+<DocumentationArticle
+	postId={post.id}
+	categoryLanding={categoryLanding}
+	title={post.data.title}
+	description={post.data.description}
+	category={post.data.category}
+	tags={post.data.tags}
+	dateIso={dateIso}
+	dateModifiedIso={dateModifiedIso}
+	dateLabel={dateLabel}
+	headings={headings}
+	previous={
+		previous ? { href: `/posts/${previous.id}`, title: previous.data.title } : undefined
+	}
+	next={next ? { href: `/posts/${next.id}`, title: next.data.title } : undefined}
+>
+	<Content />
+</DocumentationArticle>

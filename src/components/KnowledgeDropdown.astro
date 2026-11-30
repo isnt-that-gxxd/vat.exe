@@ -1,0 +1,82 @@
+---
+import { categoryNames, categoryPath, type CategoryName } from '../lib/categories';
+import { withBase } from '../lib/urls';
+
+interface Props {
+	category?: CategoryName;
+	overview: boolean;
+}
+const { category, overview } = Astro.props;
+---
+<details class="knowledge-dropdown" data-knowledge-dropdown>
+	<summary aria-label="Knowledge 하위 메뉴">
+		<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none">
+			<path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" />
+		</svg>
+	</summary>
+	<div class="knowledge-options">
+		<a href={withBase('/knowledge/')} aria-current={overview ? 'page' : undefined}>Overview</a>
+		{categoryNames.map((name) => (
+			<a href={withBase(categoryPath(name))} aria-current={category === name ? 'location' : undefined}>{name}</a>
+		))}
+	</div>
+</details>
+
+<script>
+	const dropdowns = document.querySelectorAll<HTMLDetailsElement>('[data-knowledge-dropdown]');
+	document.addEventListener('click', (event) => {
+		for (const dropdown of dropdowns) {
+			if (event.target instanceof Node && !dropdown.contains(event.target)) dropdown.open = false;
+		}
+	});
+	for (const dropdown of dropdowns) {
+		dropdown.addEventListener('keydown', (event) => {
+			if (event.key !== 'Escape' || !dropdown.open) return;
+			dropdown.open = false;
+			dropdown.querySelector('summary')?.focus();
+		});
+	}
+</script>
+
+<style>
+	details { position: relative; }
+	summary {
+		display: grid;
+		width: 2.75rem;
+		height: 2.75rem;
+		place-items: center;
+		color: var(--color-secondary-text);
+		cursor: pointer;
+		list-style: none;
+	}
+	summary::-webkit-details-marker { display: none; }
+	details[open] svg { transform: rotate(180deg); }
+	.knowledge-options {
+		display: grid;
+		min-width: 10rem;
+		gap: 0.15rem;
+		padding: 0.35rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.5rem;
+		background: #fff;
+	}
+	a {
+		padding: 0.55rem 0.65rem;
+		border-radius: 0.3rem;
+		color: var(--color-secondary-text);
+		font-size: 0.86rem;
+		text-decoration: none;
+	}
+	a:hover, a[aria-current] {
+		background: var(--color-subtle-surface);
+		color: var(--color-accent-hover);
+	}
+	@media (min-width: 901px) {
+		.knowledge-options {
+			position: absolute;
+			top: 100%;
+			left: 0;
+			box-shadow: 0 8px 20px rgb(0 0 0 / 8%);
+		}
+	}
+</style>
