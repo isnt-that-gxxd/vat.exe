@@ -1,5 +1,5 @@
 ---
-title: "[AI 기초 | 6강] 바이브 코딩 개발 환경 구축과 AI 코딩 에이전트의 작동 원리"
+title: "[6강] 바이브 코딩 개발 환경 구축과 AI 코딩 에이전트의 작동 원리"
 description: "바이브 코딩에 필요한 VS Code, Git, GitHub, Codex 등의 개발 환경을 알아보고 AI 코딩 에이전트의 Tool Calling, Agent Loop, Context Window, 권한 관리 원리를 정리합니다."
 date: 2026-11-30
 publishedAt: "2026-11-30T09:28:00+09:00"
