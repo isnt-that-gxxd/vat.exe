@@ -16,6 +16,8 @@ tags:
 draft: false
 ---
 
+<br>
+
 AI의 기본 개념과 Prompt, Structured Output, API에 이어 실제 서비스 개발에 AI를 활용하는 방법을 공부했다.
 
 최근 주목받는 **바이브 코딩(Vibe Coding)**은 프로그래밍 전문 지식이 부족하더라도 AI를 활용해 웹사이트, 앱, 게임 등 다양한 소프트웨어를 개발할 수 있도록 하는 접근 방식이다.
